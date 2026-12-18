@@ -1,0 +1,42 @@
+name: Health Check (Observatorium Orion)
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-production-endpoints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Overenie dostupnosti backendu (/api/health)
+        run: |
+          RESPONSE=$(curl -fsS --max-time 25 https://observatorium-orion-api.onrender.com/api/health)
+          echo "$RESPONSE"
+          node -e '
+            const data = JSON.parse(process.argv[1]);
+            if (!data.ok || !data.supabaseConfigured || !data.databaseAvailable || !data.databaseTableReady) {
+              console.error("Nezdravy stav backendu alebo Supabase:", data);
+              process.exit(1);
+            }
+          ' "$RESPONSE"
+
+      - name: Overenie verejného feedu článkov
+        run: |
+          FEED=$(curl -fsS --max-time 25 https://observatorium-orion-api.onrender.com/api/magazine/articles)
+          node -e '
+            const data = JSON.parse(process.argv[1]);
+            if (!data.ok || !Array.isArray(data.articles) || data.articles.length < 1) {
+              console.error("Verejny feed clankov nevratil platne data");
+              process.exit(1);
+            }
+            console.log("Pocet verejnych clankov:", data.articles.length, "zdroj:", data.source);
+          ' "$FEED"
+
+      - name: Overenie verejného frontendu (GitHub Pages)
+        run: |
+          curl -fsSI --max-time 20 https://dgio45355.github.io/observatorium-orion/

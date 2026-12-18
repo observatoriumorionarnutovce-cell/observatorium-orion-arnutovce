@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Hubblovo napätie – porovnanie H0 z CMB a lokálneho rebríčka vzdialeností">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="100%" stop-color="#0c1324"/>
+    </linearGradient>
+    <linearGradient id="earlyG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.06"/>
+    </linearGradient>
+    <linearGradient id="lateG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd165" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffd165" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <text x="72" y="46" fill="#f8fafc" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="700">HUBBLOVO NAPÄTIE (H₀) · RANÝ VS. LOKÁLNY VESMÍR</text>
+  <text x="72" y="70" fill="#ffd165" font-family="ui-monospace, monospace" font-size="13">Vedecká ilustrácia · Štatistický rozpor &gt;5σ medzi CMB (ΛCDM) a cefeidami / supernovami Ia</text>
+
+  <!-- Vertical scale axis lines (64..76 km/s/Mpc) mapped across x = 110..870 -->
+  <g stroke="#1e293b" stroke-width="1">
+    <line x1="110" y1="120" x2="110" y2="420"/>
+    <line x1="236" y1="120" x2="236" y2="420"/>
+    <line x1="363" y1="120" x2="363" y2="420"/>
+    <line x1="490" y1="120" x2="490" y2="420"/>
+    <line x1="616" y1="120" x2="616" y2="420"/>
+    <line x1="743" y1="120" x2="743" y2="420"/>
+    <line x1="870" y1="120" x2="870" y2="420"/>
+  </g>
+
+  <!-- Gaussian bands: 67.4 km/s/Mpc -> x = 110 + (3.4/12)*760 = 325 -->
+  <path d="M 245 420 C 280 420 296 155 325 155 C 354 155 370 420 405 420 Z" fill="url(#earlyG)" stroke="#38bdf8" stroke-width="3"/>
+  <!-- 73.0 km/s/Mpc -> x = 110 + (9.0/12)*760 = 680 -->
+  <path d="M 560 420 C 610 420 638 175 680 175 C 722 175 750 420 800 420 Z" fill="url(#lateG)" stroke="#ffd165" stroke-width="3"/>
+
+  <!-- Central vertical dashed lines -->
+  <line x1="325" y1="145" x2="325" y2="420" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="680" y1="165" x2="680" y2="420" stroke="#ffd165" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- Tension span arrow -->
+  <line x1="335" y1="265" x2="670" y2="265" stroke="#fb7185" stroke-width="2.5"/>
+  <polygon points="335,265 347,259 347,271" fill="#fb7185"/>
+  <polygon points="670,265 658,259 658,271" fill="#fb7185"/>
+  <rect x="422" y="238" width="162" height="30" rx="6" fill="#1e1b2e" stroke="#fb7185" stroke-width="1.5"/>
+  <text x="503" y="258" text-anchor="middle" fill="#fda4af" font-family="ui-monospace, monospace" font-size="13" font-weight="700">Napätie &gt; 5σ (~8 %)</text>
+
+  <!-- Data points with error bars -->
+  <g font-family="system-ui, sans-serif" font-size="13">
+    <rect x="95" y="102" width="290" height="58" rx="8" fill="#0b1528" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="112" y="125" fill="#7dd3fc" font-weight="700">ESA Planck (CMB + ΛCDM)</text>
+    <text x="112" y="147" fill="#e2e8f0" font-family="ui-monospace, monospace">H₀ = 67,4 ± 0,5 km/s/Mpc</text>
+
+    <rect x="555" y="102" width="320" height="58" rx="8" fill="#1a160c" stroke="#ffd165" stroke-opacity="0.45"/>
+    <text x="572" y="125" fill="#ffd165" font-weight="700">SH0ES / HST / JWST (Cefeidy + SN Ia)</text>
+    <text x="572" y="147" fill="#e2e8f0" font-family="ui-monospace, monospace">H₀ = 73,0 ± 1,0 km/s/Mpc</text>
+  </g>
+
+  <!-- X axis -->
+  <line x1="90" y1="420" x2="885" y2="420" stroke="#cbd5e1" stroke-width="2"/>
+  <g font-family="ui-monospace, monospace" font-size="13" fill="#cbd5e1" text-anchor="middle">
+    <text x="110" y="446">64</text>
+    <text x="236" y="446">66</text>
+    <text x="363" y="446">68</text>
+    <text x="490" y="446">70</text>
+    <text x="616" y="446">72</text>
+    <text x="743" y="446">74</text>
+    <text x="870" y="446">76</text>
+  </g>
+  <text x="490" y="476" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="14">Hubblova konštanta H₀ (km · s⁻¹ · Mpc⁻¹)</text>
+
+  <text x="72" y="512" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12.5">Rozpor môže naznačovať zatiaľ neznámu fyziku v ranom vesmíre (napr. ranú tmavú energiu) alebo skryté systematiky merania.</text>
+</svg>

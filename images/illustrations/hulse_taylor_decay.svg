@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Binárny pulzar Hulse-Taylor PSR B1913+16 – úbytok obežnej periódy vplyvom gravitačných vĺn">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="100%" stop-color="#0a1224"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bg)"/>
+
+  <text x="72" y="44" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="22" font-weight="700">BINÁRNY PULZAR PSR B1913+16 · GRAVITAČNÉ ŽIARENIE</text>
+  <text x="72" y="68" fill="#ffd165" font-family="ui-monospace, monospace" font-size="13">Vedecká ilustrácia · Kumulatívny posun periastra (1975–2005) vs. všeobecná relativita</text>
+
+  <!-- Grid -->
+  <g stroke="#1e293b" stroke-width="1">
+    <line x1="115" y1="120" x2="870" y2="120"/>
+    <line x1="115" y1="195" x2="870" y2="195"/>
+    <line x1="115" y1="270" x2="870" y2="270"/>
+    <line x1="115" y1="345" x2="870" y2="345"/>
+    <line x1="115" y1="420" x2="870" y2="420"/>
+    <line x1="240" y1="120" x2="240" y2="420"/>
+    <line x1="366" y1="120" x2="366" y2="420"/>
+    <line x1="492" y1="120" x2="492" y2="420"/>
+    <line x1="618" y1="120" x2="618" y2="420"/>
+    <line x1="744" y1="120" x2="744" y2="420"/>
+    <line x1="870" y1="120" x2="870" y2="420"/>
+  </g>
+
+  <!-- GR prediction parabola: y = 120 + (t/30)^2 * 290 -->
+  <path d="M 115 120 Q 492 192 870 410" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+  <!-- Observed measurements (matching GR within 0.2%) -->
+  <g fill="#ffd165" stroke="#050811" stroke-width="1.5">
+    <circle cx="115" cy="120" r="5"/>
+    <circle cx="178" cy="126" r="5"/>
+    <circle cx="240" cy="136" r="5"/>
+    <circle cx="303" cy="149" r="5"/>
+    <circle cx="366" cy="166" r="5"/>
+    <circle cx="429" cy="187" r="5"/>
+    <circle cx="492" cy="212" r="5"/>
+    <circle cx="555" cy="240" r="5"/>
+    <circle cx="618" cy="272" r="5"/>
+    <circle cx="681" cy="307" r="5"/>
+    <circle cx="744" cy="344" r="5"/>
+    <circle cx="807" cy="380" r="5"/>
+    <circle cx="860" cy="404" r="5"/>
+  </g>
+
+  <!-- Axes -->
+  <line x1="115" y1="110" x2="115" y2="425" stroke="#cbd5e1" stroke-width="2"/>
+  <line x1="115" y1="120" x2="880" y2="120" stroke="#cbd5e1" stroke-width="2"/>
+
+  <!-- Axis ticks -->
+  <g font-family="ui-monospace, monospace" font-size="12.5" fill="#cbd5e1">
+    <text x="115" y="102" text-anchor="middle">1975</text>
+    <text x="240" y="102" text-anchor="middle">1980</text>
+    <text x="366" y="102" text-anchor="middle">1985</text>
+    <text x="492" y="102" text-anchor="middle">1990</text>
+    <text x="618" y="102" text-anchor="middle">1995</text>
+    <text x="744" y="102" text-anchor="middle">2000</text>
+    <text x="870" y="102" text-anchor="middle">2005</text>
+    <text x="104" y="125" text-anchor="end">0 s</text>
+    <text x="104" y="200" text-anchor="end">−10 s</text>
+    <text x="104" y="275" text-anchor="end">−20 s</text>
+    <text x="104" y="350" text-anchor="end">−30 s</text>
+    <text x="104" y="423" text-anchor="end">−40 s</text>
+  </g>
+
+  <rect x="145" y="295" width="420" height="108" rx="8" fill="#0f172a" fill-opacity="0.9" stroke="#38bdf8" stroke-opacity="0.35"/>
+  <line x1="168" y1="326" x2="205" y2="326" stroke="#38bdf8" stroke-width="3.5"/>
+  <text x="218" y="331" fill="#7dd3fc" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">Predpoveď všeobecnej relativity (kvadrupólový únik)</text>
+  <circle cx="186" cy="358" r="5" fill="#ffd165"/>
+  <text x="218" y="363" fill="#ffd165" font-family="system-ui, sans-serif" font-size="13.5" font-weight="700">Namerané dáta rádiopulzaru (Hulse &amp; Taylor / Weisberg)</text>
+  <text x="168" y="389" fill="#cbd5e1" font-family="ui-monospace, monospace" font-size="12">Zhoda na 99,8 % · Nobelova cena za fyziku 1993</text>
+
+  <text x="492" y="495" text-anchor="middle" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12.5">Strata orbitálnej energie vyžarovaním gravitačných vĺn skracuje obežnú periódu (7,75 h) o ~76 mikrosekúnd ročne.</text>
+</svg>

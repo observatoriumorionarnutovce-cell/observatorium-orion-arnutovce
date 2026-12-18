@@ -1,0 +1,398 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Golden Ratio (phi = 1.618) and Golden Angle (137.5 deg) Color System */
+  /* 60% Base cosmic surfaces */
+  --color-surface: #060913;
+  --color-surface-container-lowest: #03050a;
+  --color-surface-container-low: #090e1b;
+  --color-surface-container: #0d1323;
+  --color-surface-container-high: #131b31;
+  --color-surface-container-highest: #18243a;
+  --color-surface-variant: #18243a;
+  --color-surface-bright: #1f2c45;
+  --color-surface-dim: #04060d;
+  --color-background: #060913;
+
+  /* 30% Secondary surfaces, borders & neutral typography */
+  --color-outline-variant: #18243a;
+  --color-outline: #8995aa;
+  --color-on-surface: #f4f6fc;
+  --color-on-surface-variant: #8995aa;
+  --color-on-background: #f4f6fc;
+  --color-secondary: #8995aa;
+  --color-secondary-container: #18243a;
+  --color-on-secondary-container: #f4f6fc;
+  --color-secondary-fixed: #8995aa;
+  --color-secondary-fixed-dim: #606d84;
+  --color-on-secondary: #060913;
+  --color-on-secondary-fixed: #060913;
+  --color-on-secondary-fixed-variant: #18243a;
+
+  /* 10% Golden Angle Accents (spaced by ~137.5 deg) */
+  /* 1. Orion Gold (Primary brand & focal CTAs ~38 deg) */
+  --color-primary: #e6ac49;
+  --color-primary-container: #c78f32;
+  --color-primary-fixed: #f8d799;
+  --color-primary-fixed-dim: #e6ac49;
+  --color-on-primary: #060913;
+  --color-on-primary-container: #060913;
+  --color-on-primary-fixed: #060913;
+  --color-on-primary-fixed-variant: #4a320c;
+  --color-celestial-gold: #e6ac49;
+  --color-surface-tint: #e6ac49;
+  --color-inverse-primary: #785a00;
+
+  /* 2. Nebula Cyan (Active tools, interactive selections, live coordinates ~175.5 deg) */
+  --color-electric: #49e6da;
+  --color-electric-soft: #2cb8ad;
+  --color-nebula-cyan: #49e6da;
+
+  /* 3. Cosmic Violet (Deep space, special astronomical objects, exotic phenomena ~313.0 deg) */
+  --color-cosmic-violet: #e649c4;
+
+  /* 4. Aurora Green (Optimal conditions, positive telemetry, confirmation ~90.5 deg) */
+  --color-aurora-green: #96e649;
+
+  /* 5. Galaxy Blue (Data tags, scientific info, reference links ~228.0 deg) */
+  --color-galaxy-blue: #4969e6;
+
+  /* Direct Named Color Aliases */
+  --color-orion-gold: #e6ac49;
+  --color-cosmic-black: #060913;
+  --color-nebula-blue: #0d1323;
+  --color-cosmic-slate: #18243a;
+  --color-starlight-white: #f4f6fc;
+  --color-text-secondary: #8995aa;
+
+  /* Status Colors */
+  --color-error: #e65b55;
+  --color-on-error: #060913;
+  --color-error-container: #5c1815;
+  --color-on-error-container: #ffdcd9;
+  --color-warning: #e6d49a;
+
+  /* Tertiary mappings */
+  --color-tertiary: #49e6da;
+  --color-tertiary-container: #e6ac49;
+  --color-on-tertiary: #060913;
+  --color-on-tertiary-container: #060913;
+  --color-tertiary-fixed: #b4f8f2;
+  --color-tertiary-fixed-dim: #49e6da;
+  --color-on-tertiary-fixed: #060913;
+  --color-on-tertiary-fixed-variant: #0a433f;
+
+  /* Surface inverses */
+  --color-inverse-surface: #f4f6fc;
+  --color-inverse-on-surface: #0d1323;
+
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-gutter: 1.5rem;
+  --spacing-margin: 1.5rem;
+  --spacing-space-lg: 2rem;
+  --spacing-space-xl: 4rem;
+
+  --font-headline-sm: "Manrope", system-ui, sans-serif;
+  --font-headline-md: "Newsreader", Georgia, serif;
+  --font-body-md: "Manrope", system-ui, sans-serif;
+  --font-title-md: "Manrope", system-ui, sans-serif;
+  --font-headline-lg-mobile: "Newsreader", Georgia, serif;
+  --font-label-sm: "Space Grotesk", system-ui, sans-serif;
+  --font-label-md: "Space Grotesk", system-ui, sans-serif;
+  --font-display-lg: "Newsreader", Georgia, serif;
+  --font-title-lg: "Manrope", system-ui, sans-serif;
+  --font-headline-lg: "Newsreader", Georgia, serif;
+  --font-body-lg: "Manrope", system-ui, sans-serif;
+  --font-display-lg-mobile: "Newsreader", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --color-orion-gold: #e6ac49;
+  --color-nebula-cyan: #49e6da;
+  --color-cosmic-violet: #e649c4;
+  --color-aurora-green: #96e649;
+  --color-galaxy-blue: #4969e6;
+  --color-cosmic-black: #060913;
+  --color-nebula-blue: #0d1323;
+  --color-cosmic-slate: #18243a;
+  --color-starlight-white: #f4f6fc;
+  --color-text-secondary: #8995aa;
+  --color-status-error: #e65b55;
+  --color-status-warning: #e6d49a;
+  --golden-ratio-phi: 1.6180339887;
+  --golden-angle-deg: 137.50776405;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #060913;
+    color: #f4f6fc;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    transition: background-color 0.35s ease, color 0.35s ease;
+  }
+
+  html.light {
+    color-scheme: light;
+    background-color: #f8fafc;
+    color: #0f172a;
+    --color-surface: #f8fafc;
+    --color-on-surface: #0f172a;
+    --color-surface-container: #ffffff;
+    --color-surface-container-low: #f1f5f9;
+    --color-surface-container-high: #e2e8f0;
+    --color-surface-container-highest: #cbd5e1;
+    --color-surface-container-lowest: #ffffff;
+    --color-on-surface-variant: #475569;
+    --color-outline-variant: #cbd5e1;
+    --color-background: #f8fafc;
+    --color-on-background: #0f172a;
+    --color-primary: #b45309;
+    --color-primary-container: #92400e;
+    --color-on-primary: #ffffff;
+    --color-on-primary-container: #ffffff;
+    --color-primary-fixed: #78350f;
+    --color-primary-fixed-dim: #92400e;
+    --color-celestial-gold: #b45309;
+    --color-electric: #0284c7;
+    --color-electric-soft: #0369a1;
+    --color-nebula-cyan: #0284c7;
+    --color-cosmic-violet: #9333ea;
+    --color-aurora-green: #15803d;
+    --color-galaxy-blue: #2563eb;
+    --color-tertiary: #0284c7;
+    --color-error: #b91c1c;
+    --color-on-error: #ffffff;
+    --color-error-container: #fee2e2;
+    --color-on-error-container: #991b1b;
+    --color-warning: #b45309;
+  }
+
+  body {
+    overscroll-behavior: none;
+    background-image:
+      radial-gradient(ellipse 75% 45% at 50% -10%, rgba(73, 230, 218, 0.045), transparent 60%),
+      radial-gradient(ellipse 55% 38% at 85% 12%, rgba(230, 172, 73, 0.045), transparent 55%);
+  }
+
+  html.light body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    background-image:
+      radial-gradient(ellipse 75% 45% at 50% -10%, rgba(2, 132, 199, 0.05), transparent 60%),
+      radial-gradient(ellipse 55% 38% at 85% 12%, rgba(180, 83, 9, 0.05), transparent 55%);
+  }
+
+  *:focus-visible {
+    outline: 2px solid #e6ac49;
+    outline-offset: 2px;
+  }
+
+  html.light *:focus-visible {
+    outline: 2px solid #0284c7;
+    outline-offset: 2px;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #03050a;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #18243a;
+    border-radius: 9999px;
+    border: 2px solid #03050a;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #1f2c45;
+  }
+}
+
+.text-display-lg {
+  font-size: clamp(2.25rem, 4.5vw, 3.625rem);
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.text-headline-lg {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.text-headline-md {
+  font-size: 1.625rem;
+  line-height: 2.125rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.text-headline-sm {
+  font-size: 1.3125rem;
+  line-height: 1.8rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.text-title-lg {
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+  font-weight: 600;
+}
+
+.text-title-md {
+  font-size: 0.96875rem;
+  line-height: 1.45rem;
+  font-weight: 600;
+}
+
+.text-body-lg {
+  font-size: 1.0625rem;
+  line-height: 1.72rem;
+  font-weight: 400;
+}
+
+.text-body-md {
+  font-size: 0.9375rem;
+  line-height: 1.55rem;
+  font-weight: 400;
+}
+
+.text-label-md {
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  letter-spacing: 0.055em;
+  font-weight: 600;
+}
+
+.text-label-sm {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.075em;
+  font-weight: 600;
+}
+
+.astro-heading-shadow {
+  filter: drop-shadow(0 3px 10px rgba(6, 9, 19, 0.88));
+}
+
+.telemetry-label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.1rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+.telemetry-value,
+.font-mono,
+code,
+kbd {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 1;
+}
+
+.telemetry-value {
+  letter-spacing: -0.02em;
+}
+
+.astro-prose {
+  line-height: 1.78;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.material-symbols-filled {
+  font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm 16mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+    color: #111827 !important;
+    color-scheme: light !important;
+    font-size: 10.5pt !important;
+    line-height: 1.48 !important;
+  }
+
+  header,
+  footer,
+  .no-print,
+  [data-print-hide="true"] {
+    display: none !important;
+  }
+
+  main {
+    padding-top: 0 !important;
+  }
+
+  .print-rules-root,
+  .print-rules-root * {
+    background-color: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    filter: none !important;
+    color: #111827 !important;
+    border-color: #cbd5e1 !important;
+  }
+
+  .print-rules-card {
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 6px !important;
+    padding: 10pt 12pt !important;
+    margin-bottom: 10pt !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-rules-heading {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-always-open {
+    display: block !important;
+  }
+}
+

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Hawkingovo žiarenie – kvantové páry pri horizonte udalostí čiernej diery">
+  <defs>
+    <radialGradient id="bhRim" cx="50%" cy="50%" r="50%">
+      <stop offset="68%" stop-color="#020307"/>
+      <stop offset="86%" stop-color="#ffd165" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050811"/>
+      <stop offset="100%" stop-color="#0b1120"/>
+    </linearGradient>
+    <marker id="arrOut" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ffd165"/>
+    </marker>
+    <marker id="arrIn" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="540" fill="url(#bg)"/>
+  <text x="56" y="44" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="22" font-weight="700">HAWKINGOVO ŽIARENIE · KVANTOVÉ VYPAROVANIE ČIERNEJ DIERY</text>
+  <text x="56" y="68" fill="#ffd165" font-family="ui-monospace, monospace" font-size="13">Vedecká ilustrácia · Kvantové vákuové módy na horizonte udalostí rₛ = 2GM/c²</text>
+
+  <!-- Black hole -->
+  <circle cx="330" cy="290" r="185" fill="url(#bhRim)"/>
+  <circle cx="330" cy="290" r="132" fill="#010205" stroke="#ffd165" stroke-width="2.5" stroke-dasharray="6 4"/>
+  <circle cx="330" cy="290" r="5" fill="#fb7185"/>
+  <text x="330" y="274" text-anchor="middle" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="13.5" font-weight="600">Singularita</text>
+  <text x="330" y="340" text-anchor="middle" fill="#ffd165" font-family="ui-monospace, monospace" font-size="12.5">Horizont udalostí (rₛ)</text>
+
+  <!-- Pair creation near horizon -->
+  <circle cx="485" cy="235" r="5" fill="#e2e8f0"/>
+  <!-- Negative energy inward partner -->
+  <path d="M 482 238 C 445 255 415 268 380 282" fill="none" stroke="#fb7185" stroke-width="3" stroke-dasharray="4 3" marker-end="url(#arrIn)"/>
+  <!-- Positive energy escaping quantum -->
+  <path d="M 490 232 C 555 205 615 182 690 155" fill="none" stroke="#ffd165" stroke-width="3" marker-end="url(#arrOut)"/>
+
+  <!-- Secondary wavy thermal photon emissions -->
+  <path d="M 465 340 q 16 -12 32 0 t 32 0 t 32 0 t 32 0" fill="none" stroke="#7dd3fc" stroke-width="2.2" marker-end="url(#arrOut)"/>
+  <path d="M 440 185 q 14 -14 28 -4 t 28 -4 t 28 -4" fill="none" stroke="#ffd165" stroke-width="2" stroke-opacity="0.75"/>
+
+  <!-- Equation & explanation panels -->
+  <rect x="575" y="195" width="335" height="92" rx="8" fill="#0f172a" fill-opacity="0.92" stroke="#ffd165" stroke-opacity="0.35"/>
+  <text x="593" y="220" fill="#ffd165" font-family="system-ui, sans-serif" font-size="14" font-weight="700">1. Unikajúci kvant (+E)</text>
+  <text x="593" y="242" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12.5">Pozorovateľ ďaleko od diery ho zachytáva</text>
+  <text x="593" y="261" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12.5">ako slabé tepelné žiarenie telesa s teplotou Tₕ.</text>
+
+  <rect x="575" y="305" width="335" height="92" rx="8" fill="#180f18" fill-opacity="0.92" stroke="#fb7185" stroke-opacity="0.35"/>
+  <text x="593" y="330" fill="#fda4af" font-family="system-ui, sans-serif" font-size="14" font-weight="700">2. Pohltený stav (−E)</text>
+  <text x="593" y="352" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12.5">Partner so zápornou energiou padá za horizont</text>
+  <text x="593" y="371" fill="#e2e8f0" font-family="system-ui, sans-serif" font-size="12.5">a postupne znižuje celkovú hmotnosť M.</text>
+
+  <rect x="575" y="415" width="335" height="58" rx="8" fill="#0b1528" stroke="#38bdf8" stroke-opacity="0.35"/>
+  <text x="593" y="440" fill="#7dd3fc" font-family="ui-monospace, monospace" font-size="13.5" font-weight="700">Tₕ = ħc³ / (8πGMk_B)</text>
+  <text x="593" y="460" fill="#cbd5e1" font-family="system-ui, sans-serif" font-size="12">Menšia čierna diera žiari výrazne teplejšie.</text>
+
+  <text x="56" y="514" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="12.5">Poznámka: Pri hviezdnych a supermasívnych čiernych dierach je Tₕ ≪ 2,725 K (CMB), preto zatiaľ nebolo priamo namerané.</text>
+</svg>

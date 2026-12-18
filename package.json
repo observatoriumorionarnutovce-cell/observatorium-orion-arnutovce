@@ -1,0 +1,50 @@
+{
+  "name": "react-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "tsx server.ts",
+    "build": "vite build",
+    "postbuild": "tsx scripts/generate-encyclopedia-illustrations.ts --out dist/images/illustrations/obj",
+    "generate:illustrations": "tsx scripts/generate-encyclopedia-illustrations.ts",
+    "preview": "vite preview",
+    "clean": "rm -rf dist server.js",
+    "lint": "tsc --noEmit",
+    "dso:check": "tsx scripts/dso-library-pipeline.ts --check",
+    "dso:audit": "tsx scripts/dso-library-pipeline.ts --dry-run-audit",
+    "dso:prepare": "tsx scripts/dso-library-pipeline.ts --prepare-top150",
+    "dso:verify": "tsx scripts/dso-library-pipeline.ts --verify-uploaded",
+    "dso:report": "tsx scripts/dso-library-pipeline.ts --report",
+    "test": "npx tsx --test src/data/encyclopediaDatabase.test.ts src/data/visitorRulesData.test.ts src/utils/emailForms.test.ts src/utils/astronomy.test.ts src/utils/weather.test.ts src/utils/observingScore.test.ts src/utils/skyIntelligence.test.ts src/utils/stage3.test.ts src/utils/stage4.test.ts src/utils/stage5.test.ts src/utils/auditAndSecurity.test.ts src/utils/appRouting.test.ts src/utils/navigationCatalog.test.ts src/utils/cookieConsent.test.ts src/utils/legalCompliance.test.ts src/utils/orionAi.test.ts src/utils/orion2.test.ts src/utils/magazineLogic.test.ts src/server/magazineSupabase.test.ts src/server/imageSearchService.test.ts src/server/dsoPhotoService.test.ts src/server/backupUtility.test.ts src/utils/orionAiIntelligence.test.ts src/utils/orionAiExpertIntelligence.test.ts src/utils/orionPlanetariumPhase1.test.ts src/utils/solarSystem3D.test.ts src/utils/stellariumPlanetarium.test.ts src/utils/astronomicalObjectOfTheDay.test.ts src/utils/astronomicalEventsCalendar.test.ts src/utils/orionUniverse.test.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^3.7.0",
+    "@supabase/supabase-js": "2.120.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/express": "^5.0.6",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "express": "^5.3.0",
+    "motion": "^12.23.24",
+    "openspace-api-js": "^1.0.2",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "three": "^0.187.0",
+    "tsx": "^4.21.0",
+    "vite": "^8.3.0"
+  },
+  "overrides": {
+    "@supabase/auth-js": "2.120.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.28.0",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2"
+  }
+}

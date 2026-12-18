@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dgio45355.github.io/observatorium-orion/sitemap.xml
