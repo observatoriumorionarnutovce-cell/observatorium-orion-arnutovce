@@ -45,9 +45,11 @@ async function startServer() {
     : "'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'";
   const astroImageHosts =
     'https://esahubble.org https://cdn.esahubble.org https://esawebb.org https://cdn.esawebb.org https://thumb.wikimedia.org https://upload.wikimedia.org https://cdn.eso.org';
+  const astroModelHosts =
+    'https://raw.githubusercontent.com https://assets.science.nasa.gov';
   const connectSrc = IS_PRODUCTION
-    ? `'self' https://api.open-meteo.com https://formsubmit.co https://*.supabase.co https://observatorium-orion-api.onrender.com ${astroImageHosts}`
-    : `'self' ws://localhost:* ws://127.0.0.1:* https://api.open-meteo.com https://formsubmit.co https://*.supabase.co https://observatorium-orion-api.onrender.com ${astroImageHosts}`;
+    ? `'self' https://api.open-meteo.com https://formsubmit.co https://*.supabase.co https://observatorium-orion-api.onrender.com ${astroImageHosts} ${astroModelHosts}`
+    : `'self' ws://localhost:* ws://127.0.0.1:* https://api.open-meteo.com https://formsubmit.co https://*.supabase.co https://observatorium-orion-api.onrender.com ${astroImageHosts} ${astroModelHosts}`;
   const frameAncestors = strictFrameDeny
     ? "'none'"
     : "'self' https://aistudio.google.com https://*.aistudio.google.com https://makersuite.google.com https://*.google.com https://*.googleusercontent.com https://*.run.app";

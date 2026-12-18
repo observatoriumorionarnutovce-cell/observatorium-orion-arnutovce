@@ -25,6 +25,13 @@ import {
   ProceduralGeometryKind,
   generateProceduralPointCloud,
 } from './orionUniverseWorker';
+import {
+  ScientificModelLoadProgress,
+  disposeObject3D,
+  getScientificModelSpec,
+  scientificModelLoader,
+} from './orionUniverseRealModels';
+import { buildScientificReconstructionModel } from './orionUniverseReconstructions';
 
 export interface BuiltNodeAsset {
   root: THREE.Object3D;
@@ -52,7 +59,7 @@ export interface InstancedStarfieldBatch {
 }
 
 export function isBatchablePointNode(node: UniverseNode3D, isSelected: boolean): boolean {
-  if (isSelected || node.isPrimaryAnchor) return false;
+  if (isSelected || node.isPrimaryAnchor || getScientificModelSpec(node.id)) return false;
   return node.modelArchetype === 'star_spectral' || node.modelArchetype === 'deep_sky_point';
 }
 
@@ -269,6 +276,9 @@ export function buildRealisticNodeModel(
     pixelRatio?: number;
     geometryDetailScale?: number;
     isDisposed?: () => boolean;
+    onModelLoadProgress?: (state: ScientificModelLoadProgress) => void;
+    onExternalObjectLoaded?: (obj: THREE.Object3D) => void;
+    forceLoadRealMesh?: boolean;
   }
 ): BuiltNodeAsset {
   const { quality, dynamicScale, texManager, sunDir, isSelected, isDisposed } = opts;
@@ -314,10 +324,83 @@ export function buildRealisticNodeModel(
   lod.add(pickTarget);
 
   const glowTex = texManager.getRadialGlowTexture('rgba(255,255,255,0.95)', node.colorHex);
+  const sciSpec = getScientificModelSpec(node.id);
   const texKind = archetypeToTextureKind(node.modelArchetype);
 
+  // 0. PHASE 7: REAL NASA 3D MODELS (GLB/STL) & BESPOKE SCIENTIFIC 3D RECONSTRUCTIONS
+  if (sciSpec) {
+    const recon = buildScientificReconstructionModel(
+      sciSpec,
+      Math.max(r, sciSpec.previewRadius * 0.72),
+      particleScale
+    );
+    disposableGeometries.push(...recon.disposableGeometries);
+    disposableMaterials.push(...recon.disposableMaterials);
+
+    const highSlot = new THREE.Group();
+    highSlot.name = `orion-phase7-slot-${sciSpec.id}`;
+    highSlot.add(recon.highGroup);
+
+    const { midDist, farDist } = computeAdaptiveLodDistances({
+      radius: Math.max(r, sciSpec.previewRadius),
+      qualityId: quality.id,
+      pixelRatio: opts.pixelRatio,
+      geometryDetailScale: opts.geometryDetailScale,
+    });
+    lod.addLevel(highSlot, 0);
+    lod.addLevel(recon.midGroup, Math.max(midDist * 1.4, 24));
+    lod.addLevel(recon.farGroup, Math.max(farDist * 1.6, 56));
+
+    // Progressive fetch for official NASA GLB/STL real 3D models (skipping heavy 31 MB STL until requested or cached)
+    const shouldFetchReal =
+      sciSpec.qualityTier === 'real_3d_model' &&
+      Boolean(sciSpec.modelUrl) &&
+      (sciSpec.autoLoad ||
+        scientificModelLoader.hasCached(sciSpec.id) ||
+        Boolean(opts.forceLoadRealMesh));
+
+    if (shouldFetchReal) {
+      const targetMeshRadius = Math.max(r * 1.55, sciSpec.previewRadius * 1.15);
+      void scientificModelLoader
+        .fetchNormalized(sciSpec, targetMeshRadius, {
+          onProgress: (prog) => {
+            if (!isDisposed?.()) {
+              opts.onModelLoadProgress?.(prog);
+            }
+          },
+        })
+        .then(({ object }) => {
+          if (isDisposed?.()) {
+            disposeObject3D(object);
+            return;
+          }
+          highSlot.clear();
+          highSlot.add(object);
+          opts.onExternalObjectLoaded?.(object);
+        })
+        .catch((err) => {
+          if (isDisposed?.()) return;
+          opts.onModelLoadProgress?.({
+            modelId: sciSpec.id,
+            status: 'error',
+            progressPct: 0,
+            errorMessageSk:
+              err instanceof Error
+                ? `Originálny 3D model sa nepodarilo načítať (${err.message}). Zobrazuje sa vedecká náhľadová rekonštrukcia.`
+                : 'Originálny 3D model sa nepodarilo načítať. Zobrazuje sa vedecká náhľadová rekonštrukcia.',
+          });
+        });
+    } else if (sciSpec.qualityTier === 'real_3d_model' && !sciSpec.autoLoad) {
+      opts.onModelLoadProgress?.({
+        modelId: sciSpec.id,
+        status: 'idle',
+        progressPct: 0,
+        totalMb: sciSpec.fileSizeMb,
+      });
+    }
+  }
   // 1. PLANETS & MOONS
-  if (texKind) {
+  else if (texKind) {
     let surfaceMat: THREE.MeshStandardMaterial;
     let cloudsMat: THREE.MeshStandardMaterial | undefined;
     let ringMat: THREE.MeshStandardMaterial | undefined;

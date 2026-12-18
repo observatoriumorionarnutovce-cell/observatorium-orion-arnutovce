@@ -978,6 +978,11 @@ export function buildNodesForTier(
     const priorityIds = [
       'm42-orion',
       'pleiades-m45',
+      'ngc-6960',
+      'ngc-6992',
+      'ngc-7293',
+      'm57',
+      'm27',
       'betelgeuse',
       'rigel',
       'polaris',
@@ -986,8 +991,6 @@ export function buildNodesForTier(
       'antares',
       'capella',
       'spica',
-      'm57',
-      'm27',
       'kepler-186f',
       'trappist-1e',
     ];
@@ -1053,7 +1056,17 @@ export function buildNodesForTier(
       );
     }
 
-    const milkyWayPriorities = ['m1', 'm16', 'm13-hercules', 'cygnus-x1', 'crab-pulsar'];
+    const milkyWayPriorities = [
+      'cassiopeia-a',
+      'm1',
+      'm16',
+      'ngc-3372',
+      'eta-carinae',
+      'm13-hercules',
+      'ngc-5139',
+      'cygnus-x1',
+      'crab-pulsar',
+    ];
     const milkySet = new Map<string, EncyclopediaArticle>();
     for (const id of milkyWayPriorities) {
       const a = ARTICLE_BY_ID.get(id);
@@ -1097,6 +1110,8 @@ export function buildNodesForTier(
     const mw = ARTICLE_BY_ID.get('milky-way');
     const m31 = ARTICLE_BY_ID.get('m31-andromeda');
     const m33 = ARTICLE_BY_ID.get('m33');
+    const m82 = ARTICLE_BY_ID.get('m82');
+    const smc = ARTICLE_BY_ID.get('ngc-292-smc');
     if (mw) {
       nodes.push(
         articleToNode3D(mw, tierId, 0, 0, 1, 1, {
@@ -1125,6 +1140,49 @@ export function buildNodesForTier(
         })
       );
     }
+    if (m82) {
+      nodes.push(
+        articleToNode3D(m82, tierId, 20, 20, 1, 1, {
+          overridePos: [-12.2, 7.6, -10.8],
+          visualRadius: 0.82,
+          visualizationKind: 'measured_data',
+        })
+      );
+    }
+    // Curated Orion Universe showcase node for Large Magellanic Cloud (keeps ENCYCLOPEDIA_ARTICLES exact at 2,000)
+    nodes.push({
+      id: 'lmc-large-magellanic-cloud',
+      nameSk: 'Veľké Magellanovo mračno (LMC)',
+      scientificDesignation: 'LMC · PGC 17223 · SB(s)m',
+      objectTypeSk: 'Nepravidelná priečková satelitná galaxia',
+      category: 'galaxie',
+      tierId,
+      modelArchetype: 'galaxy_irregular',
+      position: [-4.8, -3.4, 4.9],
+      visualRadius: 0.78,
+      colorHex: '#93c5fd',
+      accentHex: '#fb7185',
+      luminosityScale: 1.15,
+      distanceLySort: 163000,
+      distanceLabelSk: '163 000 ly',
+      raHours: 5.39,
+      decDeg: -69.76,
+      raFormatted: '05h 23m 34s',
+      decFormatted: '−69° 45′ 22″',
+      apparentMag: 0.9,
+      isSchematicStructure: false,
+      visualizationKind: 'measured_data',
+      visualizationCreditSk: 'Vedecká 3D rekonštrukcia podľa ESA Gaia / ESO parametrov (LMC)',
+    });
+    if (smc) {
+      nodes.push(
+        articleToNode3D(smc, tierId, 4.5, 4.5, 1, 1, {
+          overridePos: [-8.6, -4.1, 3.6],
+          visualRadius: 0.62,
+          visualizationKind: 'measured_data',
+        })
+      );
+    }
 
     const candidates = ENCYCLOPEDIA_ARTICLES.filter(
       (a) =>
@@ -1133,7 +1191,9 @@ export function buildNodesForTier(
         a.distanceLySort <= 12000000 &&
         a.id !== 'milky-way' &&
         a.id !== 'm31-andromeda' &&
-        a.id !== 'm33'
+        a.id !== 'm33' &&
+        a.id !== 'm82' &&
+        a.id !== 'ngc-292-smc'
     ).slice(0, 72);
     for (const a of candidates) {
       nodes.push(
@@ -1158,17 +1218,31 @@ export function buildNodesForTier(
         })
       );
     }
+    for (const id of ['m51', 'm104', 'm49']) {
+      const a = ARTICLE_BY_ID.get(id);
+      if (a) {
+        nodes.push(
+          articleToNode3D(a, tierId, 4.5, 30, 12000000, 1000000000, {
+            visualRadius: 0.72,
+            visualizationKind: 'measured_data',
+          })
+        );
+      }
+    }
     const candidates = ENCYCLOPEDIA_ARTICLES.filter(
       (a) =>
         (a.category === 'galaxie' || a.category === 'cierne-diery') &&
         a.distanceLySort > 12000000 &&
         a.distanceLySort <= 1000000000 &&
-        a.id !== 'm87'
-    ).slice(0, 115);
+        a.id !== 'm87' &&
+        a.id !== 'm51' &&
+        a.id !== 'm104' &&
+        a.id !== 'm49'
+    ).slice(0, 112);
     for (const a of candidates) {
       nodes.push(
         articleToNode3D(a, tierId, 4.5, 30, 12000000, 1000000000, {
-          visualRadius: a.id === 'm49' || a.id === 'm104' || a.id === 'm51-whirlpool' ? 0.56 : 0.36,
+          visualRadius: 0.36,
           visualizationKind: 'measured_data',
         })
       );

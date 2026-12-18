@@ -42,6 +42,12 @@ import {
 import { OrionTextureManager } from '../../utils/orionUniverseTextures';
 import { generateProceduralPointCloudAsync } from '../../utils/orionUniverseWorker';
 import { computeOrbitPoint3D } from '../../utils/solarSystem3D';
+import {
+  ScientificModelLoadProgress,
+  disposeObject3D,
+  getScientificModelSpec,
+  scientificModelLoader,
+} from '../../utils/orionUniverseRealModels';
 
 export type CameraNavigationMode = 'orbit' | 'free-flight';
 
@@ -73,6 +79,8 @@ interface OrionUniverseCanvasProps {
   onSelectNode: (node: UniverseNode3D) => void;
   onCameraTelemetry?: (distanceUnits: number) => void;
   onPerformanceTelemetry?: (telemetry: UniversePerformanceTelemetry) => void;
+  onModelLoadProgress?: (state: ScientificModelLoadProgress) => void;
+  heavyModelRequest?: { modelId: string; seq: number };
 }
 
 interface ProjectedLabel {
@@ -156,6 +164,8 @@ export function OrionUniverseCanvas({
   onSelectNode,
   onCameraTelemetry,
   onPerformanceTelemetry,
+  onModelLoadProgress,
+  heavyModelRequest,
 }: OrionUniverseCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [webglError, setWebglError] = useState<string | null>(null);
@@ -177,6 +187,8 @@ export function OrionUniverseCanvas({
   onTelemetryRef.current = onCameraTelemetry;
   const onPerfTelemetryRef = useRef(onPerformanceTelemetry);
   onPerfTelemetryRef.current = onPerformanceTelemetry;
+  const onModelLoadProgressRef = useRef(onModelLoadProgress);
+  onModelLoadProgressRef.current = onModelLoadProgress;
   const layersRef = useRef(layers);
   layersRef.current = layers;
   const qualitySelRef = useRef<GraphicsQualitySelection>(qualitySelection);
@@ -231,6 +243,7 @@ export function OrionUniverseCanvas({
     texturesToDispose: THREE.Texture[];
     geometriesToDispose: THREE.BufferGeometry[];
     materialsToDispose: THREE.Material[];
+    externalObjectsToDispose: THREE.Object3D[];
     isSoftwareGl: boolean;
     ktx2Supported: boolean;
     maxAniso: number;
@@ -260,6 +273,7 @@ export function OrionUniverseCanvas({
     texturesToDispose: [],
     geometriesToDispose: [],
     materialsToDispose: [],
+    externalObjectsToDispose: [],
     isSoftwareGl: false,
     ktx2Supported: false,
     maxAniso: 4,
@@ -966,11 +980,13 @@ export function OrionUniverseCanvas({
       for (const g of sceneStateRef.current.geometriesToDispose) g.dispose();
       for (const m of sceneStateRef.current.materialsToDispose) m.dispose();
       for (const t of sceneStateRef.current.texturesToDispose) t.dispose();
+      for (const ext of sceneStateRef.current.externalObjectsToDispose) disposeObject3D(ext);
       texManager.disposeAll();
 
       sceneStateRef.current.geometriesToDispose = [];
       sceneStateRef.current.materialsToDispose = [];
       sceneStateRef.current.texturesToDispose = [];
+      sceneStateRef.current.externalObjectsToDispose = [];
       sceneStateRef.current.interactivePickTargets = [];
       sceneStateRef.current.lodObjects = [];
       sceneStateRef.current.nodeRootsById.clear();
@@ -1117,9 +1133,11 @@ export function OrionUniverseCanvas({
     for (const g of st.geometriesToDispose) g.dispose();
     for (const m of st.materialsToDispose) m.dispose();
     for (const t of st.texturesToDispose) t.dispose();
+    for (const ext of st.externalObjectsToDispose) disposeObject3D(ext);
     st.geometriesToDispose = [];
     st.materialsToDispose = [];
     st.texturesToDispose = [];
+    st.externalObjectsToDispose = [];
     st.interactivePickTargets = [];
     st.lodObjects = [];
     st.nodeRootsById.clear();
@@ -1381,6 +1399,12 @@ export function OrionUniverseCanvas({
         pixelRatio: st.renderer?.getPixelRatio() ?? 1,
         geometryDetailScale: manualOverrides?.geometryDetailScale ?? 1,
         isDisposed: () => cancelled || st.isSceneDisposed,
+        onModelLoadProgress: (prog) => {
+          onModelLoadProgressRef.current?.(prog);
+        },
+        onExternalObjectLoaded: (extObj) => {
+          st.externalObjectsToDispose.push(extObj);
+        },
       });
 
       st.geometriesToDispose.push(...built.disposableGeometries);
@@ -1595,16 +1619,69 @@ export function OrionUniverseCanvas({
         targetVec.lengthSq() > 0.01
           ? targetVec.clone().normalize()
           : new THREE.Vector3(0.4, 0.35, 1).normalize();
-      const offset = Math.max(tier.minDistance * 1.15, 4.2);
+      const sciSpec = getScientificModelSpec(selectedIdRef.current);
+      const offset = sciSpec
+        ? Math.max(tier.minDistance * 0.9, sciSpec.defaultFocusDistance)
+        : Math.max(tier.minDistance * 1.15, 4.2);
       st.flyTargetLook = targetVec;
       st.flyTargetPos = targetVec
         .clone()
-        .add(new THREE.Vector3(dir.x * offset + 1.8, offset * 0.45, dir.z * offset + 2.1));
+        .add(new THREE.Vector3(dir.x * offset * 0.72 + offset * 0.35, offset * 0.38, dir.z * offset * 0.72 + offset * 0.45));
     } else {
       st.flyTargetPos = new THREE.Vector3(...tier.cameraDefaultPos).add(st.worldRebaseOffset);
       st.flyTargetLook = new THREE.Vector3(...tier.cameraDefaultTarget).add(st.worldRebaseOffset);
     }
   }, [tierId, cameraRequestNonce, cameraTargetPosition]);
+
+  // On-demand progressive loader for heavy official NASA STL models (e.g. Pillars of Creation 31.4 MB)
+  useEffect(() => {
+    if (!heavyModelRequest?.seq || !heavyModelRequest.modelId) return;
+    const spec = getScientificModelSpec(heavyModelRequest.modelId);
+    if (!spec || !spec.modelUrl) return;
+    const st = sceneStateRef.current;
+    const nodeRoot = st.nodeRootsById.get(spec.id);
+    if (!nodeRoot) return;
+    const slot = nodeRoot.getObjectByName(`orion-phase7-slot-${spec.id}`);
+    if (!slot) return;
+    const node = st.nodesById.get(spec.id);
+    const targetR = Math.max((node?.visualRadius ?? 1.0) * 1.55, spec.previewRadius * 1.25);
+
+    const abort = new AbortController();
+    void scientificModelLoader
+      .fetchNormalized(spec, targetR, {
+        signal: abort.signal,
+        onProgress: (prog) => {
+          if (!abort.signal.aborted && !st.isSceneDisposed) {
+            onModelLoadProgressRef.current?.(prog);
+          }
+        },
+      })
+      .then(({ object }) => {
+        if (abort.signal.aborted || st.isSceneDisposed) {
+          disposeObject3D(object);
+          return;
+        }
+        slot.clear();
+        slot.add(object);
+        st.externalObjectsToDispose.push(object);
+      })
+      .catch((err) => {
+        if (abort.signal.aborted || st.isSceneDisposed) return;
+        onModelLoadProgressRef.current?.({
+          modelId: spec.id,
+          status: 'error',
+          progressPct: 0,
+          errorMessageSk:
+            err instanceof Error
+              ? `Originálny súbor sa nepodarilo načítať (${err.message}).`
+              : 'Originálny súbor sa nepodarilo načítať.',
+        });
+      });
+
+    return () => {
+      abort.abort();
+    };
+  }, [heavyModelRequest]);
 
   // Bottom bar Zoom In / Zoom Out signal with Phase 5 logarithmic zoom stabilization
   useEffect(() => {

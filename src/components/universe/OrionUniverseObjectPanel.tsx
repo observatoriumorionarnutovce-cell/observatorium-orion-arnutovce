@@ -1,7 +1,14 @@
+import { useEffect, useState } from 'react';
 import { EncyclopediaArticle } from '../../types/encyclopedia';
 import { NavigateFn } from '../../types/navigation';
 import { UniverseNode3D, getEncyclopediaArticleById } from '../../utils/orionUniverseData';
 import { BodyTextureKind, PLANETARY_TEXTURE_CREDITS } from '../../utils/orionUniverseTextures';
+import {
+  MODEL_QUALITY_META,
+  ScientificModelLoadProgress,
+  getScientificModelSpec,
+} from '../../utils/orionUniverseRealModels';
+import { SmartImage } from '../SmartImage';
 
 interface OrionUniverseObjectPanelProps {
   selectedNode?: UniverseNode3D;
@@ -11,6 +18,8 @@ interface OrionUniverseObjectPanelProps {
   openSpaceConnected?: boolean;
   openSpaceMatchedNode?: string;
   onFlyToInOpenSpace?: (openSpaceNodeId: string) => void;
+  modelLoadProgress?: ScientificModelLoadProgress;
+  onRequestLoadHeavyModel?: (modelId: string) => void;
 }
 
 function formatDiameter(diameterKm?: number): string {
@@ -34,7 +43,17 @@ export function OrionUniverseObjectPanel({
   openSpaceConnected,
   openSpaceMatchedNode,
   onFlyToInOpenSpace,
+  modelLoadProgress,
+  onRequestLoadHeavyModel,
 }: OrionUniverseObjectPanelProps) {
+  const [viewMediaMode, setViewMediaMode] = useState<'3d' | 'photo2d'>('3d');
+  const activeId = selectedNode?.id || article?.id;
+  const sciSpec = getScientificModelSpec(activeId);
+
+  useEffect(() => {
+    setViewMediaMode('3d');
+  }, [activeId]);
+
   if (!selectedNode && !article) {
     return (
       <div className="h-full flex flex-col items-center justify-center text-center p-6 gap-3 text-[#8995AA]">
@@ -49,12 +68,18 @@ export function OrionUniverseObjectPanel({
     );
   }
 
-  const title = article?.name.sk || selectedNode?.nameSk || 'Neznámy objekt';
+  const title = sciSpec?.nameSk || article?.name.sk || selectedNode?.nameSk || 'Neznámy objekt';
   const designation =
-    article?.scientificDesignation || selectedNode?.scientificDesignation || 'Údaj nie je dostupný';
+    sciSpec?.designation ||
+    article?.scientificDesignation ||
+    selectedNode?.scientificDesignation ||
+    'Údaj nie je dostupný';
   const objectType = article?.objectType.sk || selectedNode?.objectTypeSk || 'Astronomický objekt';
   const distanceLabel =
-    article?.distanceLabel.sk || selectedNode?.distanceLabelSk || 'Údaj nie je dostupný';
+    sciSpec?.distanceLabelSk ||
+    article?.distanceLabel.sk ||
+    selectedNode?.distanceLabelSk ||
+    'Údaj nie je dostupný';
   const raLabel = article?.raFormatted || selectedNode?.raFormatted || 'Údaj nie je dostupný';
   const decLabel = article?.decFormatted || selectedNode?.decFormatted || 'Údaj nie je dostupný';
   const diameterLabel = formatDiameter(article?.diameterKm);
@@ -68,6 +93,11 @@ export function OrionUniverseObjectPanel({
       : 'Údaj nie je dostupný';
 
   const isSchematic = Boolean(selectedNode?.isSchematicStructure);
+  const qualityMeta = sciSpec ? MODEL_QUALITY_META[sciSpec.qualityTier] : undefined;
+  const activeLoadState =
+    sciSpec && modelLoadProgress?.modelId === sciSpec.id ? modelLoadProgress : undefined;
+  const hasReal2dPhoto = Boolean(sciSpec?.photo2dUrl);
+
   const relatedArticles = (article?.relatedIds || [])
     .slice(0, 6)
     .map((id) => getEncyclopediaArticleById(id))
@@ -75,62 +105,210 @@ export function OrionUniverseObjectPanel({
 
   return (
     <div className="h-full overflow-y-auto p-4 flex flex-col gap-4 text-left">
-      {/* Header & Visualization Integrity Tag */}
+      {/* Header & Mandatory 3-Tier Quality Classification */}
       <div className="flex flex-col gap-2 border-b border-[#18243A] pb-3.5">
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-start justify-between gap-2 flex-wrap">
           <span className="text-[11px] font-mono uppercase tracking-[0.1em] text-[#49E6DA]">
             {objectType}
           </span>
-          <span
-            className={`text-[10px] font-mono uppercase tracking-wider shrink-0 ${
-              isSchematic ? 'text-[#E6D49A]' : 'text-[#96E649]'
-            }`}
-          >
-            {isSchematic
-              ? 'Schématický model'
-              : selectedNode?.visualizationKind === 'orbital_model'
-              ? 'Orbitálny model'
-              : 'Merané dáta'}
-          </span>
+          {qualityMeta ? (
+            <span
+              className={`px-2 py-0.5 rounded border text-[9px] font-mono uppercase tracking-wider shrink-0 ${qualityMeta.badgeColorClass}`}
+            >
+              {qualityMeta.code} · {qualityMeta.labelSk}
+            </span>
+          ) : (
+            <span
+              className={`text-[10px] font-mono uppercase tracking-wider shrink-0 ${
+                isSchematic ? 'text-[#E6D49A]' : 'text-[#96E649]'
+              }`}
+            >
+              {isSchematic
+                ? 'Schématický model'
+                : selectedNode?.visualizationKind === 'orbital_model'
+                ? 'Orbitálny model'
+                : 'Merané dáta'}
+            </span>
+          )}
         </div>
 
         <h2 className="font-headline-sm text-lg text-[#F4F6FC] leading-snug">{title}</h2>
         <div className="text-xs font-mono text-[#8995AA]">{designation}</div>
-        {selectedNode?.visualizationCreditSk && (
+
+        {/* Phase 7: Explicit 3D vs 2D Archival Photograph Switch (never confuse Category C with 3D) */}
+        {sciSpec && hasReal2dPhoto && (
+          <div className="inline-flex w-full rounded-lg bg-[#060913] border border-[#18243A] p-0.5 mt-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMediaMode('3d')}
+              className={`flex-1 py-1.5 rounded text-[11px] font-mono transition-colors cursor-pointer ${
+                viewMediaMode === '3d'
+                  ? 'bg-[#F59E0B] text-[#060913] font-semibold'
+                  : 'text-[#8995AA] hover:text-[#F4F6FC]'
+              }`}
+            >
+              {sciSpec.qualityTier === 'real_3d_model' ? 'A · 3D model' : 'B · 3D rekonštrukcia'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMediaMode('photo2d')}
+              className={`flex-1 py-1.5 rounded text-[11px] font-mono transition-colors cursor-pointer ${
+                viewMediaMode === 'photo2d'
+                  ? 'bg-[#38BDF8] text-[#060913] font-semibold'
+                  : 'text-[#8995AA] hover:text-[#F4F6FC]'
+              }`}
+            >
+              C · 2D fotografia
+            </button>
+          </div>
+        )}
+
+        {/* Authentic 2D Archival Photograph Card (Category C) */}
+        {sciSpec && viewMediaMode === 'photo2d' && sciSpec.photo2dUrl && (
+          <div className="rounded-xl overflow-hidden bg-[#060913] border border-[#38BDF8]/40 flex flex-col">
+            <SmartImage
+              src={sciSpec.photo2dUrl}
+              alt={`${sciSpec.nameSk} — autentická 2D astronomická fotografia`}
+              fallbackTitle={sciSpec.nameSk}
+              placeholderLabel="Archívna 2D fotografia nie je momentálne dostupná."
+              className="w-full h-44 object-cover"
+              loading="eager"
+            />
+            <div className="p-2.5 flex flex-col gap-1 text-[10px]">
+              <div className="font-mono uppercase tracking-wider text-[#7DD3FC]">
+                C · 2D ASTRONOMICKÁ FOTOGRAFIA (bez 3D geometrie)
+              </div>
+              {sciSpec.photo2dCreditSk && (
+                <div className="text-[#CBD5E1]">{sciSpec.photo2dCreditSk}</div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Phase 7: Scientific 3D Model Provenance, License & Progressive Load Status */}
+        {sciSpec && (
+          <div className="p-3 rounded-xl bg-[#090e1b] border border-[#18243A] flex flex-col gap-1.5 text-[11px] leading-relaxed">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#49E6DA]">
+                Pôvod a dáta modelu
+              </span>
+              <span className="font-mono text-[10px] text-[#8995AA] uppercase">
+                {sciSpec.modelFormat === 'glb'
+                  ? `GLB · ${sciSpec.fileSizeMb?.toFixed(2)} MB`
+                  : sciSpec.modelFormat === 'stl'
+                  ? `STL · ${sciSpec.fileSizeMb?.toFixed(2)} MB`
+                  : 'Procedurálna rekonštrukcia'}
+              </span>
+            </div>
+
+            <div className="text-[#F4F6FC] font-medium">{sciSpec.sourceOrg}</div>
+            <p className="text-[#CBD5E1]">{sciSpec.observationalBasisSk}</p>
+            <div className="text-[#94A3B8]">
+              <span className="text-[#FCD34D] font-mono text-[10px] uppercase">Modelované časti: </span>
+              {sciSpec.modeledPartsSk}
+            </div>
+            {sciSpec.unavailableReasonSk && (
+              <div className="text-[#E6D49A] bg-[#F59E0B]/10 border border-[#F59E0B]/30 rounded-lg p-2 text-[10px]">
+                <span className="font-mono uppercase font-semibold">Nedostupný originálny mesh: </span>
+                {sciSpec.unavailableReasonSk}
+              </div>
+            )}
+            <div className="text-[10px] font-mono text-[#8995AA] pt-1 border-t border-[#18243A]">
+              Licencia: {sciSpec.licenseSk}
+            </div>
+            <a
+              href={sciSpec.sourcePageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[11px] font-mono text-[#49E6DA] hover:text-[#F59E0B] underline self-start"
+            >
+              Oficiálny vedecký zdroj ↗
+            </a>
+
+            {/* Progressive Download Bar for NASA GLB / STL */}
+            {sciSpec.qualityTier === 'real_3d_model' && activeLoadState && (
+              <div className="pt-1.5 border-t border-[#18243A] flex flex-col gap-1.5">
+                {activeLoadState.status === 'loading' && (
+                  <>
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#49E6DA]">
+                      <span>Načítavam originálny NASA 3D model…</span>
+                      <span>{activeLoadState.progressPct} %</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-[#131b31] overflow-hidden">
+                      <div
+                        className="h-full bg-[#49E6DA] transition-all duration-150"
+                        style={{ width: `${Math.max(4, activeLoadState.progressPct)}%` }}
+                      />
+                    </div>
+                  </>
+                )}
+
+                {activeLoadState.status === 'loaded' && (
+                  <div className="text-[10px] font-mono text-[#6EE7B7]">
+                    Originálny 3D model načítaný
+                    {activeLoadState.triangleCount
+                      ? ` · ${activeLoadState.triangleCount.toLocaleString('sk-SK')} trojuholníkov`
+                      : ''}
+                  </div>
+                )}
+
+                {activeLoadState.status === 'error' && activeLoadState.errorMessageSk && (
+                  <div className="text-[10px] text-[#FCA5A5]">{activeLoadState.errorMessageSk}</div>
+                )}
+
+                {!sciSpec.autoLoad &&
+                  activeLoadState.status !== 'loaded' &&
+                  activeLoadState.status !== 'loading' &&
+                  onRequestLoadHeavyModel && (
+                    <button
+                      type="button"
+                      onClick={() => onRequestLoadHeavyModel(sciSpec.id)}
+                      className="w-full min-h-[36px] px-3 py-1.5 rounded-lg bg-[#10B981]/20 hover:bg-[#10B981]/30 border border-[#10B981]/60 text-[#6EE7B7] font-mono text-[11px] font-semibold transition-colors cursor-pointer"
+                    >
+                      Načítať originálny NASA {sciSpec.modelFormat.toUpperCase()} ({sciSpec.fileSizeMb?.toFixed(1)} MB)
+                    </button>
+                  )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {!sciSpec && selectedNode?.visualizationCreditSk && (
           <div className="text-[11px] text-[#94A3B8] leading-snug">
             {selectedNode.visualizationCreditSk}
           </div>
         )}
-        {(() => {
-          const arch = selectedNode?.modelArchetype;
-          const map: Partial<Record<string, BodyTextureKind>> = {
-            planet_earth: 'earth',
-            planet_mars: 'mars',
-            planet_jupiter: 'jupiter',
-            planet_saturn: 'saturn',
-            planet_uranus: 'uranus',
-            planet_neptune: 'neptune',
-            planet_mercury: 'mercury',
-            planet_venus: 'venus',
-            moon_luna: 'moon',
-            moon_europa: 'europa',
-            moon_enceladus: 'enceladus',
-            moon_titan: 'titan',
-            moon_io: 'io',
-            moon_ganymede: 'ganymede',
-            moon_callisto: 'callisto',
-          };
-          const texKey = arch ? map[arch] : undefined;
-          const credit = texKey ? PLANETARY_TEXTURE_CREDITS[texKey] : undefined;
-          if (!credit) return null;
-          return (
-            <div className="p-2 rounded-lg bg-[#090e1b] border border-[#18243A] text-[10px] text-[#8995AA] leading-relaxed">
-              <div className="font-mono text-[#49E6DA]">{credit.modelTypeSk}</div>
-              <div className="text-[#CBD5E1]">{credit.sourceOrg}</div>
-              <div>{credit.licenseSk}</div>
-            </div>
-          );
-        })()}
+        {!sciSpec &&
+          (() => {
+            const arch = selectedNode?.modelArchetype;
+            const map: Partial<Record<string, BodyTextureKind>> = {
+              planet_earth: 'earth',
+              planet_mars: 'mars',
+              planet_jupiter: 'jupiter',
+              planet_saturn: 'saturn',
+              planet_uranus: 'uranus',
+              planet_neptune: 'neptune',
+              planet_mercury: 'mercury',
+              planet_venus: 'venus',
+              moon_luna: 'moon',
+              moon_europa: 'europa',
+              moon_enceladus: 'enceladus',
+              moon_titan: 'titan',
+              moon_io: 'io',
+              moon_ganymede: 'ganymede',
+              moon_callisto: 'callisto',
+            };
+            const texKey = arch ? map[arch] : undefined;
+            const credit = texKey ? PLANETARY_TEXTURE_CREDITS[texKey] : undefined;
+            if (!credit) return null;
+            return (
+              <div className="p-2 rounded-lg bg-[#090e1b] border border-[#18243A] text-[10px] text-[#8995AA] leading-relaxed">
+                <div className="font-mono text-[#49E6DA]">{credit.modelTypeSk}</div>
+                <div className="text-[#CBD5E1]">{credit.sourceOrg}</div>
+                <div>{credit.licenseSk}</div>
+              </div>
+            );
+          })()}
 
         {article?.id && (
           <div className="pt-1 flex flex-col gap-2">

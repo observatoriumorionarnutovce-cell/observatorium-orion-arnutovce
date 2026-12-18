@@ -25,6 +25,13 @@ import {
 } from '../components/universe/OrionUniverseCanvas';
 import { OrionUniverseObjectPanel } from '../components/universe/OrionUniverseObjectPanel';
 import { OpenSpaceConnectionDrawer } from '../components/universe/OpenSpaceConnectionDrawer';
+import { OrionModelCatalogDrawer } from '../components/universe/OrionModelCatalogDrawer';
+import {
+  AstronomicalModelSpec,
+  ScientificModelLoadProgress,
+  getPhase7ModelStats,
+  getScientificModelSpec,
+} from '../utils/orionUniverseRealModels';
 import {
   GRAPHICS_QUALITY_PRESETS,
   GraphicsManualOverrides,
@@ -63,6 +70,8 @@ export function OrionUniversePage({
   const resolvedInitialTier: UniverseScaleTierId = useMemo(() => {
     if (initialScaleTier && UNIVERSE_TIER_MAP[initialScaleTier]) return initialScaleTier;
     if (initialObjectId) {
+      const sciSpec = getScientificModelSpec(initialObjectId);
+      if (sciSpec) return sciSpec.tierId;
       const art = getEncyclopediaArticleById(initialObjectId);
       if (art) return inferBestTierForArticle(art);
     }
@@ -98,6 +107,15 @@ export function OrionUniversePage({
   const [hudHidden, setHudHidden] = useState(false);
   const [creditsModalOpen, setCreditsModalOpen] = useState(false);
   const [graphicsModalOpen, setGraphicsModalOpen] = useState(false);
+  const [modelCatalogOpen, setModelCatalogOpen] = useState(false);
+  const [modelLoadStates, setModelLoadStates] = useState<
+    Record<string, ScientificModelLoadProgress>
+  >({});
+  const [heavyModelRequest, setHeavyModelRequest] = useState<{ modelId: string; seq: number }>({
+    modelId: '',
+    seq: 0,
+  });
+  const phase7Stats = useMemo(() => getPhase7ModelStats(), []);
 
   // Graphics Quality, 9 Manual Overrides & Camera Navigation
   const [qualitySelection, setQualitySelection] = useState<GraphicsQualitySelection>('auto');
@@ -209,6 +227,21 @@ export function OrionUniversePage({
     setFlyTargetPos(node.position);
     setCameraRequestNonce((n) => n + 1);
     onSyncRoute?.({ universeScale: tierId, universeObjectId: node.id });
+  };
+
+  const focusScientificModel = (spec: AstronomicalModelSpec) => {
+    setTierId(spec.tierId);
+    setSelectedObjectId(spec.id);
+    setMode('web-atlas');
+    setModelCatalogOpen(false);
+    setSearchOpen(false);
+    setRightDrawerOpen(true);
+
+    const targetNodes = buildNodesForTier(spec.tierId, simQuantizedMs, spec.id);
+    const matched = targetNodes.find((n) => n.id === spec.id);
+    setFlyTargetPos(matched ? matched.position : undefined);
+    setCameraRequestNonce((n) => n + 1);
+    onSyncRoute?.({ universeScale: spec.tierId, universeObjectId: spec.id });
   };
 
   const handleReturnToEarth = () => {
@@ -376,6 +409,19 @@ export function OrionUniversePage({
               )}
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setModelCatalogOpen(true)}
+            title="Katalóg skutočných 3D modelov a vedeckých rekonštrukcií"
+            aria-label="Otvoriť katalóg 3D modelov (20 objektov)"
+            className="h-9 px-2.5 rounded-lg bg-[#10B981]/15 hover:bg-[#10B981]/25 border border-[#10B981]/50 text-xs font-mono text-[#6EE7B7] hover:text-[#ECFDF5] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              deployed_code
+            </span>
+            <span>Modely 3D ({phase7Stats.totalShowcaseObjects})</span>
+          </button>
 
           <button
             type="button"
@@ -555,6 +601,10 @@ export function OrionUniversePage({
                   onSelectNode={handleSelect3DNode}
                   onCameraTelemetry={setCameraDistance}
                   onPerformanceTelemetry={setPerfTelemetry}
+                  onModelLoadProgress={(prog) =>
+                    setModelLoadStates((prev) => ({ ...prev, [prog.modelId]: prog }))
+                  }
+                  heavyModelRequest={heavyModelRequest}
                 />
 
                 {/* Restore HUD button when HUD is hidden */}
@@ -775,10 +825,22 @@ export function OrionUniversePage({
                   void osController.setTimeIso(formatOpenSpaceIsoTime(simTimeMs));
                 }
               }}
+              modelLoadProgress={selectedNode ? modelLoadStates[selectedNode.id] : undefined}
+              onRequestLoadHeavyModel={(modelId) =>
+                setHeavyModelRequest((prev) => ({ modelId, seq: prev.seq + 1 }))
+              }
             />
           </aside>
         )}
       </div>
+
+      {/* Phase 7 Scientific 3D Model Catalog Drawer */}
+      <OrionModelCatalogDrawer
+        open={modelCatalogOpen}
+        activeObjectId={selectedNode?.id}
+        onClose={() => setModelCatalogOpen(false)}
+        onSelectModel={focusScientificModel}
+      />
 
       {/* Graphics Quality & Live Performance Telemetry Modal */}
       {graphicsModalOpen && (
