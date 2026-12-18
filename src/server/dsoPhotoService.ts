@@ -1,5 +1,4 @@
 import crypto from 'crypto';
-import { buildSeedDsoLibraryRecords } from '../data/dsoTop150Catalog';
 import {
   DsoCandidatePreview,
   DsoLibraryRecord,
@@ -23,6 +22,20 @@ import { RepositoryError } from './magazineRepository';
 const MAX_DSO_IMAGE_BYTES = 15_728_640; // 15 MB
 const MIN_DSO_IMAGE_WIDTH = 320;
 const MIN_DSO_IMAGE_HEIGHT = 240;
+
+let cachedBuildSeedDsoLibraryRecords:
+  | ((options?: { includeExtended?: boolean }) => DsoLibraryRecord[])
+  | null = null;
+
+async function loadSeedDsoLibraryRecords(options?: {
+  includeExtended?: boolean;
+}): Promise<DsoLibraryRecord[]> {
+  if (!cachedBuildSeedDsoLibraryRecords) {
+    const mod = await import('../data/dsoTop150Catalog');
+    cachedBuildSeedDsoLibraryRecords = mod.buildSeedDsoLibraryRecords;
+  }
+  return cachedBuildSeedDsoLibraryRecords(options);
+}
 
 const FORBIDDEN_SUBJECT_RE =
   /\b(moon|lunar|sun\s*spot|solar\s*flare|diagram|schematic|locator\s*map|star\s*chart|constellation\s*chart|artist['’]?s?\s*(?:impression|concept|illustration)|illustration|infographic|poster|spectrum|spectrogram|graph|plot|flowchart|logo|icon|map\s*of|blank\s*map|footprint)\b/i;
@@ -824,7 +837,7 @@ export class DsoLibraryService {
   }> {
     const repo = this.getRepo();
     const readiness = await repo.checkReadiness();
-    const seed = buildSeedDsoLibraryRecords({ includeExtended });
+    const seed = await loadSeedDsoLibraryRecords({ includeExtended });
 
     if (!readiness.configured || !readiness.tableReady) {
       return {
@@ -873,7 +886,7 @@ export class DsoLibraryService {
         'DB_UNCONFIGURED'
       );
     }
-    const seed = buildSeedDsoLibraryRecords({ includeExtended });
+    const seed = await loadSeedDsoLibraryRecords({ includeExtended });
     const res = await repo.bulkInsertMissing(seed);
     return { ...res, total: seed.length };
   }
@@ -1066,7 +1079,7 @@ export class DsoLibraryService {
     }
 
     const existing = await repo.getById(id);
-    const seed = buildSeedDsoLibraryRecords({ includeExtended: true }).find((r) => r.id === id);
+    const seed = (await loadSeedDsoLibraryRecords({ includeExtended: true })).find((r) => r.id === id);
     const target = existing || seed;
     if (!target) {
       throw new RepositoryError(`Objekt DSO "${id}" neexistuje.`, 404, 'NOT_FOUND');
@@ -1914,7 +1927,7 @@ export class DsoLibraryService {
       reason?: string;
     }>;
   }> {
-    const seed = buildSeedDsoLibraryRecords({ includeExtended: false });
+    const seed = await loadSeedDsoLibraryRecords({ includeExtended: false });
     const limit = Math.max(1, Math.min(150, options?.limit ?? 150));
     const subset = seed.slice(0, limit);
     const seenHashes = new Map<string, string>();
