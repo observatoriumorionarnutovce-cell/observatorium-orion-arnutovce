@@ -20,6 +20,7 @@ import {
   mapObjectToOpenSpaceNode,
 } from '../utils/openSpaceClient';
 import {
+  AssignedLibraryModelEntry,
   CameraNavigationMode,
   OrionUniverseCanvas,
 } from '../components/universe/OrionUniverseCanvas';
@@ -27,6 +28,8 @@ import { OrionUniverseObjectPanel } from '../components/universe/OrionUniverseOb
 import { OpenSpaceConnectionDrawer } from '../components/universe/OpenSpaceConnectionDrawer';
 import { OrionModelCatalogDrawer } from '../components/universe/OrionModelCatalogDrawer';
 import { OrionAdminAuditDrawer } from '../components/universe/OrionAdminAuditDrawer';
+import { OrionMeasurementAndCompareModal } from '../components/universe/OrionMeasurementAndCompareModal';
+import { OrionModelLibrarySection } from '../components/universe/OrionModelLibrarySection';
 import {
   AstronomicalModelSpec,
   ScientificModelLoadProgress,
@@ -37,18 +40,26 @@ import {
   GRAPHICS_QUALITY_PRESETS,
   GraphicsManualOverrides,
   GraphicsQualitySelection,
+  LodLevelOverride,
   QUALITY_TIER_ORDER,
   UniversePerformanceTelemetry,
   resolveEffectiveGraphicsConfig,
 } from '../utils/orionUniverseQuality';
+import {
+  StoredModel3DRecord,
+  ensureModelLibrarySeeded,
+  getAssignedModelsBufferMap,
+} from '../utils/orionModelLibrary';
 
 interface OrionUniversePageProps {
   onNavigate: NavigateFn;
   initialScaleTier?: UniverseScaleTierId;
   initialObjectId?: string;
+  initialView?: 'atlas' | 'library';
   onSyncRoute?: (opts: {
     universeScale?: UniverseScaleTierId;
     universeObjectId?: string;
+    universeView?: 'atlas' | 'library';
   }) => void;
 }
 
@@ -66,6 +77,7 @@ export function OrionUniversePage({
   onNavigate,
   initialScaleTier,
   initialObjectId,
+  initialView = 'atlas',
   onSyncRoute,
 }: OrionUniversePageProps) {
   const resolvedInitialTier: UniverseScaleTierId = useMemo(() => {
@@ -79,6 +91,7 @@ export function OrionUniversePage({
     return 'slnecna-sustava';
   }, [initialScaleTier, initialObjectId]);
 
+  const [viewMode, setViewMode] = useState<'atlas' | 'library'>(initialView);
   const [mode, setMode] = useState<UniverseMode>('web-atlas');
   const [tierId, setTierId] = useState<UniverseScaleTierId>(resolvedInitialTier);
   const [selectedObjectId, setSelectedObjectId] = useState<string>(
@@ -119,6 +132,19 @@ export function OrionUniversePage({
   });
   const phase7Stats = useMemo(() => getPhase7ModelStats(), []);
 
+  // Phase 7B: Scale mode, LOD override, Distance Measurement & Size Comparison, Model Library
+  const [scaleMode, setScaleMode] = useState<'visual' | 'scientific_relative'>('visual');
+  const [lodOverride, setLodOverride] = useState<LodLevelOverride>('auto');
+  const [measureModal, setMeasureModal] = useState<{
+    open: boolean;
+    tab: 'distance' | 'size';
+  }>({ open: false, tab: 'distance' });
+  const [measurementPair, setMeasurementPair] = useState<[string, string] | null>(null);
+  const [libraryRecords, setLibraryRecords] = useState<StoredModel3DRecord[]>([]);
+  const [assignedLibraryModels, setAssignedLibraryModels] = useState<
+    Record<string, AssignedLibraryModelEntry>
+  >({});
+
   // Graphics Quality, 9 Manual Overrides & Camera Navigation
   const [qualitySelection, setQualitySelection] = useState<GraphicsQualitySelection>('auto');
   const [manualOverrides, setManualOverrides] = useState<GraphicsManualOverrides>({});
@@ -136,6 +162,24 @@ export function OrionUniversePage({
       ),
     [perfTelemetry?.effectiveQualityId, perfTelemetry?.isSoftwareGl, manualOverrides]
   );
+
+  useEffect(() => {
+    setViewMode(initialView);
+  }, [initialView]);
+
+  const refreshModelLibrary = () => {
+    void ensureModelLibrarySeeded()
+      .then(async (recs) => {
+        setLibraryRecords(recs);
+        const map = await getAssignedModelsBufferMap();
+        setAssignedLibraryModels(map);
+      })
+      .catch(() => undefined);
+  };
+
+  useEffect(() => {
+    refreshModelLibrary();
+  }, []);
 
   // OpenSpace Controller (strictly manual connection, never auto-connects)
   const osController = useMemo(() => new OrionOpenSpaceController(), []);
@@ -265,6 +309,48 @@ export function OrionUniversePage({
     setFlyTargetPos(selectedNode.position);
     setCameraRequestNonce((n) => n + 1);
   };
+
+  const openLibrarySection = (targetObjId?: string) => {
+    setViewMode('library');
+    onSyncRoute?.({
+      universeView: 'library',
+      universeObjectId: targetObjId || selectedObjectId,
+    });
+  };
+
+  const selectedLibraryRecord = useMemo(() => {
+    if (!selectedNode) return undefined;
+    return libraryRecords.find((r) => r.assignedObjectIds.includes(selectedNode.id));
+  }, [libraryRecords, selectedNode]);
+
+  if (viewMode === 'library') {
+    return (
+      <OrionModelLibrarySection
+        initialObjectId={selectedObjectId}
+        onBackToAtlas={(focusObjId) => {
+          setViewMode('atlas');
+          if (focusObjId) {
+            if (getEncyclopediaArticleById(focusObjId)) {
+              focusArticleInAtlas(focusObjId);
+            } else {
+              onSyncRoute?.({
+                universeView: 'atlas',
+                universeScale: tierId,
+                universeObjectId: focusObjId,
+              });
+            }
+          } else {
+            onSyncRoute?.({
+              universeView: 'atlas',
+              universeScale: tierId,
+              universeObjectId: selectedObjectId,
+            });
+          }
+        }}
+        onLibraryChanged={refreshModelLibrary}
+      />
+    );
+  }
 
   return (
     <section
@@ -423,6 +509,45 @@ export function OrionUniversePage({
               deployed_code
             </span>
             <span>Modely 3D ({phase7Stats.totalShowcaseObjects})</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openLibrarySection(selectedNode?.id)}
+            title="Samostatná Knižnica 3D modelov (glTF/GLB generátor, import a správa)"
+            aria-label="Otvoriť samostatnú Knižnicu 3D modelov"
+            className="h-9 px-2.5 rounded-lg bg-[#F59E0B]/15 hover:bg-[#F59E0B]/25 border border-[#F59E0B]/55 text-xs font-mono text-[#FCD34D] hover:text-[#FEF3C7] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              view_in_ar
+            </span>
+            <span>Knižnica 3D</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMeasureModal({ open: true, tab: 'distance' })}
+            title="Meranie skutočnej fyzikálnej vzdialenosti a času letu svetla"
+            aria-label="Otvoriť nástroj merania vzdialenosti"
+            className="h-9 px-2.5 rounded-lg bg-[#0D1323] hover:bg-[#131b31] border border-[#18243A] text-xs font-mono text-[#CBD5E1] hover:text-[#F4F6FC] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <span className="material-symbols-outlined text-[16px] text-[#49E6DA]" aria-hidden="true">
+              straighten
+            </span>
+            <span className="hidden xl:inline">Meranie</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMeasureModal({ open: true, tab: 'size' })}
+            title="Porovnanie skutočných veľkostí a hmotností objektov"
+            aria-label="Otvoriť porovnanie veľkostí objektov"
+            className="h-9 px-2.5 rounded-lg bg-[#0D1323] hover:bg-[#131b31] border border-[#18243A] text-xs font-mono text-[#CBD5E1] hover:text-[#F4F6FC] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <span className="material-symbols-outlined text-[16px] text-[#F59E0B]" aria-hidden="true">
+              compare
+            </span>
+            <span className="hidden xl:inline">Porovnať</span>
           </button>
 
           <button
@@ -613,6 +738,10 @@ export function OrionUniversePage({
                   cameraRequestNonce={cameraRequestNonce}
                   cameraTargetPosition={flyTargetPos}
                   zoomDeltaSignal={zoomDeltaSignal}
+                  scaleMode={scaleMode}
+                  lodOverride={lodOverride}
+                  measurementPair={measurementPair}
+                  assignedLibraryModels={assignedLibraryModels}
                   onSelectNode={handleSelect3DNode}
                   onCameraTelemetry={setCameraDistance}
                   onPerformanceTelemetry={setPerfTelemetry}
@@ -760,6 +889,30 @@ export function OrionUniversePage({
                         −
                       </button>
                     </div>
+
+                    <select
+                      aria-label="Mierka veľkostí telies v 3D scéne"
+                      value={scaleMode}
+                      onChange={(e) =>
+                        setScaleMode(e.target.value as 'visual' | 'scientific_relative')
+                      }
+                      className="h-8 px-2 rounded-lg bg-[#0D1323] border border-[#18243A] text-[11px] font-mono text-[#CBD5E1] cursor-pointer"
+                    >
+                      <option value="visual">Mierka: Vizuálna (čitateľná)</option>
+                      <option value="scientific_relative">Mierka: Fyzikálno-relatívna</option>
+                    </select>
+
+                    <select
+                      aria-label="Úroveň detailu geometrie (LOD)"
+                      value={lodOverride}
+                      onChange={(e) => setLodOverride(e.target.value as LodLevelOverride)}
+                      className="h-8 px-2 rounded-lg bg-[#0D1323] border border-[#18243A] text-[11px] font-mono text-[#CBD5E1] cursor-pointer"
+                    >
+                      <option value="auto">LOD: Auto</option>
+                      <option value="high">LOD: Vysoké</option>
+                      <option value="medium">LOD: Stredné</option>
+                      <option value="low">LOD: Nízke</option>
+                    </select>
                   </div>
 
                   {/* Simulation Time Bar */}
@@ -806,6 +959,14 @@ export function OrionUniversePage({
                     <span className="font-mono text-[11px] text-[#CBD5E1] tabular-nums">
                       {formatUtcForDisplay(simTimeMs)}
                     </span>
+                    {isPlaying && timeSpeedDaysPerSec > 1 / 86400 && (
+                      <span
+                        title="Animácia obežných dráh je zrýchlená oproti reálnemu času"
+                        className="hidden md:inline font-mono text-[10px] text-[#E6D49A]"
+                      >
+                        · Zrýchlený čas
+                      </span>
+                    )}
                     {cameraDistance > 0 && (
                       <span className="hidden xl:inline font-mono text-[11px] text-[#8995AA] tabular-nums">
                         · r={cameraDistance.toFixed(1)} u
@@ -849,10 +1010,34 @@ export function OrionUniversePage({
               onRequestLoadHeavyModel={(modelId) =>
                 setHeavyModelRequest((prev) => ({ modelId, seq: prev.seq + 1 }))
               }
+              assignedLibraryModelInfo={
+                selectedLibraryRecord
+                  ? {
+                      recordId: selectedLibraryRecord.id,
+                      name: selectedLibraryRecord.name,
+                      status: selectedLibraryRecord.status,
+                      triangleCount: selectedLibraryRecord.triangleCount,
+                      vertexCount: selectedLibraryRecord.vertexCount,
+                    }
+                  : undefined
+              }
+              scaleMode={scaleMode}
+              onOpenInModelLibrary={(objId) => openLibrarySection(objId)}
             />
           </aside>
         )}
       </div>
+
+      {/* Phase 7B: Distance Measurement & Size Comparison Interactive Modal */}
+      <OrionMeasurementAndCompareModal
+        open={measureModal.open}
+        initialTab={measureModal.tab}
+        nodes={tierNodes}
+        selectedNodeId={selectedNode?.id}
+        activeMeasurementPair={measurementPair}
+        onApplyMeasurementLine={(pair) => setMeasurementPair(pair)}
+        onClose={() => setMeasureModal((m) => ({ ...m, open: false }))}
+      />
 
       {/* Phase 7 Scientific 3D Model Catalog Drawer */}
       <OrionModelCatalogDrawer
@@ -862,10 +1047,11 @@ export function OrionUniversePage({
         onSelectModel={focusScientificModel}
       />
 
-      {/* Phase 6 Admin Diagnostic & Automated Astronomical Audit Panel */}
+      {/* Phase 6 & 7B Admin Diagnostic & Automated Astronomical Audit Panel */}
       <OrionAdminAuditDrawer
         open={auditDrawerOpen}
         simTimeMs={simQuantizedMs}
+        libraryRecords={libraryRecords}
         onClose={() => setAuditDrawerOpen(false)}
         onSelectTier={(nextTier) => selectTier(nextTier)}
         onFocusObjectId={(objId, targetTier) => {

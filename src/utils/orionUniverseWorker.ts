@@ -2,6 +2,8 @@ export type ProceduralGeometryKind =
   | 'galaxy_spiral'
   | 'galaxy_dust'
   | 'galaxy_elliptical'
+  | 'galaxy_lenticular'
+  | 'galaxy_dust_lane'
   | 'galaxy_irregular'
   | 'galaxy_dwarf'
   | 'galaxy_agn'
@@ -154,6 +156,45 @@ export function generateProceduralPointCloud(
       gC = 0.8 + coreGlow * 0.14;
       bC = 0.56 + coreGlow * 0.2;
       size = 0.85 + coreGlow * 1.3;
+    } else if (spec.kind === 'galaxy_lenticular') {
+      // S0 Lenticular galaxy: prominent bright bulge + smooth aged stellar lens disk without spiral arms
+      const isBulge = i < count * 0.42;
+      if (isBulge) {
+        const [gx, gy] = gaussianPair(rng);
+        const [gz] = gaussianPair(rng);
+        const falloff = Math.pow(rng(), 1.35) * 0.88 + 0.08;
+        x = gx * R * 0.22 * falloff;
+        y = gy * R * 0.14 * falloff;
+        z = gz * R * 0.22 * falloff;
+        rC = 1.0;
+        gC = 0.9;
+        bC = 0.72;
+        size = 1.15 + (1 - falloff) * 0.85;
+      } else {
+        const angle = rng() * Math.PI * 2;
+        const frac = Math.pow(rng(), 0.78);
+        const rad = R * (0.14 + frac * 0.86);
+        const [, spreadB] = gaussianPair(rng);
+        x = Math.cos(angle) * rad;
+        y = spreadB * R * (0.042 / (1 + frac * 1.8));
+        z = Math.sin(angle) * rad;
+        rC = 0.96 - frac * 0.12;
+        gC = 0.84 - frac * 0.14;
+        bC = 0.68 - frac * 0.06;
+        size = 0.72 + (1 - frac) * 0.65;
+      }
+    } else if (spec.kind === 'galaxy_dust_lane') {
+      // Prominent equatorial dark absorbing dust lane band (e.g. M104 Sombrero / Centaurus A / NGC 891)
+      const angle = rng() * Math.PI * 2;
+      const rad = R * (0.52 + Math.pow(rng(), 0.85) * 0.48);
+      const [spreadA, spreadB] = gaussianPair(rng);
+      x = Math.cos(angle) * rad + spreadA * R * 0.015;
+      y = spreadB * R * 0.025;
+      z = Math.sin(angle) * rad + spreadA * R * 0.015;
+      rC = 0.1 + rng() * 0.06;
+      gC = 0.06 + rng() * 0.04;
+      bC = 0.045 + rng() * 0.03;
+      size = 2.9 + rng() * 2.1;
     } else if (spec.kind === 'galaxy_irregular') {
       const clumpIdx = i % 6;
       const clumpCenters = [

@@ -26,6 +26,15 @@ interface OrionUniverseObjectPanelProps {
   onFlyToInOpenSpace?: (openSpaceNodeId: string) => void;
   modelLoadProgress?: ScientificModelLoadProgress;
   onRequestLoadHeavyModel?: (modelId: string) => void;
+  assignedLibraryModelInfo?: {
+    recordId: string;
+    name: string;
+    status: string;
+    triangleCount: number;
+    vertexCount: number;
+  };
+  scaleMode?: 'visual' | 'scientific_relative';
+  onOpenInModelLibrary?: (objectId?: string) => void;
 }
 
 export function formatParameterValueSk(valueSk: string, unit?: string): string {
@@ -65,6 +74,9 @@ export function OrionUniverseObjectPanel({
   onFlyToInOpenSpace,
   modelLoadProgress,
   onRequestLoadHeavyModel,
+  assignedLibraryModelInfo,
+  scaleMode = 'visual',
+  onOpenInModelLibrary,
 }: OrionUniverseObjectPanelProps) {
   const [viewMediaMode, setViewMediaMode] = useState<'3d' | 'photo2d'>('3d');
   const activeId = selectedNode?.id || article?.id;
@@ -370,6 +382,19 @@ export function OrionUniverseObjectPanel({
               <span>Otvoriť kartu v encyklopédii</span>
             </button>
 
+            {onOpenInModelLibrary && (
+              <button
+                type="button"
+                onClick={() => onOpenInModelLibrary(activeId)}
+                className="w-full min-h-[38px] px-3 py-1.5 rounded-lg bg-[#131b31] hover:bg-[#18243a] border border-[#2d3e5e] text-[#F4F6FC] font-medium text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px] text-[#49E6DA]" aria-hidden="true">
+                  deployed_code
+                </span>
+                <span>Otvoriť / vytvoriť v Knižnici 3D modelov</span>
+              </button>
+            )}
+
             {openSpaceConnected && openSpaceMatchedNode && onFlyToInOpenSpace && (
               <button
                 type="button"
@@ -384,6 +409,27 @@ export function OrionUniverseObjectPanel({
             )}
           </div>
         )}
+
+        {/* Phase 7B: Model Library Assignment & Geometry Summary */}
+        <div className="p-2.5 rounded-xl bg-[#090e1b] border border-[#18243A] flex flex-col gap-1 text-[10px] font-mono">
+          <div className="flex items-center justify-between gap-2">
+            <span className="uppercase tracking-wider text-[#8995AA]">Knižnica 3D modelov</span>
+            <span className={assignedLibraryModelInfo ? 'text-[#6EE7B7]' : 'text-[#94A3B8]'}>
+              {assignedLibraryModelInfo ? assignedLibraryModelInfo.status : 'Predvolený 3D atlas'}
+            </span>
+          </div>
+          {assignedLibraryModelInfo ? (
+            <div className="text-[#CBD5E1]">
+              {assignedLibraryModelInfo.name} ·{' '}
+              {assignedLibraryModelInfo.triangleCount.toLocaleString('sk-SK')} Δ /{' '}
+              {assignedLibraryModelInfo.vertexCount.toLocaleString('sk-SK')} vtx
+            </div>
+          ) : (
+            <div className="text-[#8995AA]">
+              Priradenie vlastného .GLB modelu je dostupné v Knižnici 3D modelov.
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Key Coordinates & Physical Readout */}
@@ -490,16 +536,23 @@ export function OrionUniverseObjectPanel({
         </div>
       )}
 
-      {/* Explicit Separation: Physical Data vs Visual Compressed 3D Scene */}
+      {/* Explicit 3-Way Separation: Physical Size & Distance vs Visual Compressed 3D Scene */}
       {selectedNode && (
         <div className="p-3 rounded-xl bg-[#060913] border border-[#18243A] flex flex-col gap-1.5 text-[11px] leading-relaxed">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-[10px] uppercase tracking-wider text-[#E6D49A]">
-              Skutočná vs. vizuálna 3D mierka
+              Skutočná vs. vizuálna 3D mierka ({scaleMode === 'scientific_relative' ? 'Relatívna vedecká' : 'Vizuálna'})
             </span>
-            <span className="font-mono text-[10px] text-[#8995AA] tabular-nums">
-              Scéna: {(selectedNode.sceneDistanceUnits ?? Math.hypot(...selectedNode.position)).toFixed(2)} u
-            </span>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono bg-[#090e1b] border border-[#18243A] rounded-lg p-2 tabular-nums">
+            <div className="text-[#8995AA]">Skutočná vzdialenosť:</div>
+            <div className="text-[#F4F6FC] text-right truncate">{distanceLabel}</div>
+            <div className="text-[#8995AA]">Vzdialenosť v 3D scéne:</div>
+            <div className="text-[#49E6DA] text-right">
+              {(selectedNode.sceneDistanceUnits ?? Math.hypot(...selectedNode.position)).toFixed(2)} u
+            </div>
+            <div className="text-[#8995AA]">Renderovaný polomer modelu:</div>
+            <div className="text-[#E6D49A] text-right">{selectedNode.visualRadius.toFixed(2)} u</div>
           </div>
           <p className="text-[#94A3B8]">
             {refRecord?.provenance.measuredVsCompressedSk ||

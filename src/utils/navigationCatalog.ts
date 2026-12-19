@@ -44,6 +44,7 @@ export interface BreadcrumbInput {
   encyclopediaHubMode?: 'catalog' | 'atlas' | 'science';
   encyclopediaCategory?: string;
   encyclopediaArticleId?: string;
+  universeView?: 'atlas' | 'library';
   profileUsername?: string;
   magazineView?: NavigateOptions['magazineView'];
   magazineCategoryTitle?: string;
@@ -444,6 +445,17 @@ export const ALL_NAV_SEARCH_TARGETS: NavSearchTarget[] = [
     keywords: ['objekt dna', 'objekt dňa', 'ciel dna', 'cieľ dňa', 'dnesny objekt', 'denny ciel', 'apod'],
   },
   {
+    id: 'univ:library',
+    label: 'Knižnica 3D modelov (glTF / GLB štúdio)',
+    breadcrumbLabel: 'Orion Universe · Knižnica 3D modelov',
+    description: 'Samostatný katalóg, generátor a správca astronomických 3D modelov vo všetkých 13 kategóriách',
+    icon: 'deployed_code',
+    kind: 'subsection',
+    page: 'orion-universe',
+    options: { universeView: 'library' },
+    keywords: ['kniznica', '3d modely', 'glb', 'gltf', 'generator', 'studio', 'orion universe'],
+  },
+  {
     id: 'action:toggle-theme',
     label: 'Prepnúť farebný režim (tmavý / svetlý)',
     breadcrumbLabel: 'Vzhľad · Téma stránky',
@@ -458,6 +470,7 @@ export const ALL_NAV_SEARCH_TARGETS: NavSearchTarget[] = [
 const CURATED_DEFAULT_IDS = [
   'page:aktualne-na-oblohe',
   'page:orion-universe',
+  'univ:library',
   'sky:objekt-dna',
   'sky:mapa-oblohy',
   'sky:pozorovacie-podmienky',
@@ -657,6 +670,12 @@ export function buildBreadcrumbs(input: BreadcrumbInput): BreadcrumbItem[] {
     }
   }
 
+  if (input.currentPage === 'orion-universe' && input.universeView === 'library') {
+    trail.push({ label: baseLabel, page: 'orion-universe', options: { universeView: 'atlas' } });
+    trail.push({ label: 'Knižnica 3D modelov', isCurrent: true });
+    return trail;
+  }
+
   if (input.currentPage === 'profil' && input.profileUsername) {
     trail.push({ label: baseLabel, page: 'profil' });
     trail.push({ label: `@${input.profileUsername}`, isCurrent: true });
@@ -781,6 +800,14 @@ export function getPageSeoMetadata(input: BreadcrumbInput): PageSeoMetadata {
       title: `Magazín · ${suffix}`,
       description:
         'Objavuj vesmír, spoznávaj najnovšie astronomické objavy a sleduj fascinujúce príbehy z kozmu v Astronomickom magazíne Observatória Orion.',
+    };
+  }
+
+  if (input.currentPage === 'orion-universe' && input.universeView === 'library') {
+    return {
+      title: `Knižnica 3D modelov · Orion Universe · ${suffix}`,
+      description:
+        'Samostatná správa, tvorba a generátor reálnych glTF/GLB astronomických 3D modelov v Observatóriu Orion.',
     };
   }
 

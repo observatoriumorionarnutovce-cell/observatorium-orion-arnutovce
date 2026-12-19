@@ -19,6 +19,7 @@ import {
   computeInitialMeanLongitudeRad,
   computeOrbitPoint3D,
 } from './solarSystem3D';
+import type { StoredModel3DRecord } from './orionModelLibrary';
 
 export type AuditSeverity = 'error' | 'warning' | 'info';
 export type AuditCategory =
@@ -26,7 +27,8 @@ export type AuditCategory =
   | 'distances_scale'
   | 'dimensions_collisions'
   | 'orbits_tilt'
-  | 'catalog_provenance';
+  | 'catalog_provenance'
+  | 'model_library';
 
 export interface AstronomicalAuditIssue {
   id: string;
@@ -43,6 +45,19 @@ export interface AstronomicalAuditIssue {
   source: string;
   epoch: string;
   uncertaintySk: string;
+}
+
+export interface ModelLibraryAuditMetrics {
+  totalModels: number;
+  validGlbCount: number;
+  errorModelCount: number;
+  assignedModelCount: number;
+  unassignedModelCount: number;
+  assignmentConflictCount: number;
+  totalTriangles: number;
+  totalVertices: number;
+  totalByteLength: number;
+  totalEstimatedVramBytes: number;
 }
 
 export interface AstronomicalAuditSummary {
@@ -65,6 +80,7 @@ export interface AstronomicalAuditSummary {
     errorCount: number;
     warningCount: number;
   }>;
+  modelLibraryMetrics?: ModelLibraryAuditMetrics;
   sourcesUsed: string[];
   issues: AstronomicalAuditIssue[];
   auditPassed: boolean;
@@ -491,8 +507,195 @@ export function auditTierNodes(
   return { issues, checksRun, overlapCount };
 }
 
+export function runModelLibraryAudit(records: StoredModel3DRecord[]): {
+  issues: AstronomicalAuditIssue[];
+  metrics: ModelLibraryAuditMetrics;
+  checksRun: number;
+} {
+  const issues: AstronomicalAuditIssue[] = [];
+  let checksRun = 0;
+  let validGlbCount = 0;
+  let errorModelCount = 0;
+  let assignedModelCount = 0;
+  let unassignedModelCount = 0;
+  let totalTriangles = 0;
+  let totalVertices = 0;
+  let totalByteLength = 0;
+  let totalEstimatedVramBytes = 0;
+  const objectAssignmentOwners = new Map<string, StoredModel3DRecord[]>();
+
+  for (const rec of records) {
+    checksRun += 4;
+    totalTriangles += rec.triangleCount || 0;
+    totalVertices += rec.vertexCount || 0;
+    totalByteLength += rec.byteLength || 0;
+    totalEstimatedVramBytes += rec.estimatedVramBytes || 0;
+
+    if (rec.assignedObjectIds.length > 0) {
+      assignedModelCount++;
+      for (const objId of rec.assignedObjectIds) {
+        const list = objectAssignmentOwners.get(objId) || [];
+        list.push(rec);
+        objectAssignmentOwners.set(objId, list);
+      }
+    } else {
+      unassignedModelCount++;
+    }
+
+    const isValidBinary =
+      rec.hasBinary &&
+      rec.diagnostics?.valid &&
+      rec.diagnostics?.magic === 'glTF' &&
+      rec.diagnostics?.gltfVersion === 2;
+
+    if (!isValidBinary || rec.vertexCount <= 0 || rec.triangleCount <= 0) {
+      errorModelCount++;
+      issues.push({
+        id: `lib-invalid-${rec.id}`,
+        objectId: rec.assignedObjectIds[0] || rec.id,
+        objectNameSk: rec.name,
+        tierId: 'katalog',
+        category: 'model_library',
+        severity: 'error',
+        status: 'open',
+        titleSk: 'Chybný alebo poškodený binárny 3D model (.glb)',
+        expectedSk: 'Platná hlavička glTF 2.0 (magic glTF) a nenulová geometria trojuholníkov',
+        actualSk: rec.diagnostics?.error || `vrcholy=${rec.vertexCount}, trojuholníky=${rec.triangleCount}`,
+        suggestedFixSk: 'Pre-generujte model v Knižnici 3D modelov alebo importujte validný .glb súbor.',
+        source: rec.astronomicalSource || 'Knižnica 3D modelov',
+        epoch: 'glTF 2.0',
+        uncertaintySk: 'Geometrická validácia',
+      });
+    } else {
+      validGlbCount++;
+    }
+
+    if (!rec.diagnostics?.hasBoundingBox || (rec.diagnostics?.maxDimension ?? 0) <= 0) {
+      issues.push({
+        id: `lib-bounds-${rec.id}`,
+        objectId: rec.assignedObjectIds[0] || rec.id,
+        objectNameSk: rec.name,
+        tierId: 'katalog',
+        category: 'model_library',
+        severity: 'warning',
+        status: 'open',
+        titleSk: 'Modelu chýba platný ohraničujúci box alebo má nulovú mierku',
+        expectedSk: 'Rozmery bounding boxu > 0 pre bezpečné rámovanie kamery',
+        actualSk: `maxDimension=${rec.diagnostics?.maxDimension ?? 0}`,
+        suggestedFixSk: 'Pre-generujte geometriu s nenulovým scaleFactor.',
+        source: 'GLB Bounding Box Inspector',
+        epoch: 'glTF 2.0',
+        uncertaintySk: 'Rozmerová kontrola',
+      });
+    }
+
+    if (
+      rec.format === 'gltf' &&
+      (rec.diagnostics?.textureCount ?? 0) > 0 &&
+      rec.textureNames.length === 0
+    ) {
+      issues.push({
+        id: `lib-tex-${rec.id}`,
+        objectId: rec.assignedObjectIds[0] || rec.id,
+        objectNameSk: rec.name,
+        tierId: 'katalog',
+        category: 'model_library',
+        severity: 'warning',
+        status: 'open',
+        titleSk: 'Chýbajúce vložené textúry v modeli',
+        expectedSk: 'Všetky PBR textúry vložené alebo nahradené vertex farbami',
+        actualSk: `textures=${rec.diagnostics.textureCount}, nájdené=${rec.textureNames.length}`,
+        suggestedFixSk: 'Uložte model do binárneho .glb kontajnera.',
+        source: 'Texture Manifest Validator',
+        epoch: 'glTF 2.0',
+        uncertaintySk: 'Kontrola textúr',
+      });
+    }
+
+    if (!rec.name.trim() || !rec.astronomicalSource.trim()) {
+      issues.push({
+        id: `lib-meta-${rec.id}`,
+        objectId: rec.assignedObjectIds[0] || rec.id,
+        objectNameSk: rec.name || rec.id,
+        tierId: 'katalog',
+        category: 'model_library',
+        severity: 'warning',
+        status: 'open',
+        titleSk: 'Neúplné metadáta vedeckého pôvodu modelu',
+        expectedSk: 'Vyplnený názov modelu, kategória a vedecký zdroj',
+        actualSk: `zdroj="${rec.astronomicalSource || ''}"`,
+        suggestedFixSk: 'Doplňte vedecký zdroj dát v úpravách modelu v Knižnici 3D modelov.',
+        source: 'Metadata Audit',
+        epoch: 'J2000.0',
+        uncertaintySk: 'Transparentnosť pôvodu',
+      });
+    }
+  }
+
+  let assignmentConflictCount = 0;
+  for (const [objId, owners] of objectAssignmentOwners.entries()) {
+    checksRun++;
+    if (owners.length > 1) {
+      assignmentConflictCount++;
+      issues.push({
+        id: `lib-conflict-${objId}`,
+        objectId: objId,
+        objectNameSk: `Konflikt priradenia pre objekt ${objId}`,
+        tierId: 'katalog',
+        category: 'model_library',
+        severity: 'error',
+        status: 'open',
+        titleSk: 'Viacero modelov z knižnice je súčasne priradených rovnakému objektu',
+        expectedSk: 'Maximálne 1 aktívny 3D model pre každý astronomický objekt',
+        actualSk: `${owners.length} modely (${owners.map((o) => o.name).join(', ')})`,
+        suggestedFixSk: 'V Knižnici 3D modelov ponechajte priradenie len jednému aktívnemu modelu.',
+        source: 'Knižnica 3D modelov – kontrola priradení',
+        epoch: 'Runtime',
+        uncertaintySk: 'Jednoznačnosť väzby',
+      });
+    }
+  }
+
+  if (records.length > 0 && errorModelCount === 0 && assignmentConflictCount === 0) {
+    issues.push({
+      id: 'lib-verified-healthy',
+      objectId: records[0].assignedObjectIds[0] || records[0].id,
+      objectNameSk: `Knižnica 3D modelov (${records.length} GLB záznamov)`,
+      tierId: 'katalog',
+      category: 'model_library',
+      severity: 'info',
+      status: 'resolved_verified',
+      titleSk: 'Všetky uložené binárne .glb modely majú platnú štruktúru glTF 2.0 a čisté väzby',
+      expectedSk: 'Platné GLB hlavičky, nenulové trojuholníky a nulové konflikty priradení',
+      actualSk: `${validGlbCount}/${records.length} validných GLB · ${totalTriangles.toLocaleString('sk-SK')} trojuholníkov`,
+      suggestedFixSk: 'Bez potrebného zásahu.',
+      source: 'GLTF 2.0 Binary & Geometry Inspector',
+      epoch: 'Runtime',
+      uncertaintySk: `Odhad VRAM ${(totalEstimatedVramBytes / (1024 * 1024)).toFixed(2)} MB`,
+    });
+  }
+
+  return {
+    issues,
+    checksRun,
+    metrics: {
+      totalModels: records.length,
+      validGlbCount,
+      errorModelCount,
+      assignedModelCount,
+      unassignedModelCount,
+      assignmentConflictCount,
+      totalTriangles,
+      totalVertices,
+      totalByteLength,
+      totalEstimatedVramBytes,
+    },
+  };
+}
+
 export function runAstronomicalUniverseAudit(options?: {
   simTimeMs?: number;
+  libraryRecords?: StoredModel3DRecord[];
 }): AstronomicalAuditSummary {
   const startMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
   const simTimeMs = options?.simTimeMs ?? Date.now();
@@ -687,6 +890,14 @@ export function runAstronomicalUniverseAudit(options?: {
     },
   ];
 
+  let modelLibraryMetrics: ModelLibraryAuditMetrics | undefined;
+  if (options?.libraryRecords && options.libraryRecords.length > 0) {
+    const libAudit = runModelLibraryAudit(options.libraryRecords);
+    totalChecksExecuted += libAudit.checksRun;
+    allIssues.push(...libAudit.issues);
+    modelLibraryMetrics = libAudit.metrics;
+  }
+
   const errorCount = allIssues.filter((i) => i.severity === 'error').length;
   const warningCount = allIssues.filter((i) => i.severity === 'warning').length;
   const combinedIssues = [...allIssues, ...celestialSampleDiscrepancies, ...verifiedChecks];
@@ -709,6 +920,7 @@ export function runAstronomicalUniverseAudit(options?: {
     overlapCount,
     zeroCoordCelestialCount,
     tierCoverage,
+    modelLibraryMetrics,
     sourcesUsed: [
       'NASA JPL Horizons (DE440 / SAT441)',
       'NASA Planetary Fact Sheet',

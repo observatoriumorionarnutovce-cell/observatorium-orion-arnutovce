@@ -48,8 +48,8 @@ async function startServer() {
   const astroModelHosts =
     'https://raw.githubusercontent.com https://assets.science.nasa.gov';
   const connectSrc = IS_PRODUCTION
-    ? `'self' https://api.open-meteo.com https://formsubmit.co https://*.supabase.co https://observatorium-orion-api.onrender.com ${astroImageHosts} ${astroModelHosts}`
-    : `'self' ws://localhost:* ws://127.0.0.1:* https://api.open-meteo.com https://formsubmit.co https://*.supabase.co https://observatorium-orion-api.onrender.com ${astroImageHosts} ${astroModelHosts}`;
+    ? `'self' blob: data: https://api.open-meteo.com https://formsubmit.co https://*.supabase.co https://observatorium-orion-api.onrender.com ${astroImageHosts} ${astroModelHosts}`
+    : `'self' blob: data: ws://localhost:* ws://127.0.0.1:* https://api.open-meteo.com https://formsubmit.co https://*.supabase.co https://observatorium-orion-api.onrender.com ${astroImageHosts} ${astroModelHosts}`;
   const frameAncestors = strictFrameDeny
     ? "'none'"
     : "'self' https://aistudio.google.com https://*.aistudio.google.com https://makersuite.google.com https://*.google.com https://*.googleusercontent.com https://*.run.app";

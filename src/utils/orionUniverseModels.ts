@@ -1,6 +1,11 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { UniverseNode3D } from './orionUniverseData';
-import { GraphicsQualityConfig, computeAdaptiveLodDistances } from './orionUniverseQuality';
+import {
+  GraphicsQualityConfig,
+  LodLevelOverride,
+  computeAdaptiveLodDistances,
+} from './orionUniverseQuality';
 import {
   createAccretionDiskMaterial,
   createAtmosphereRimMaterial,
@@ -12,6 +17,7 @@ import {
   createJupiterBandsShaderMaterial,
   createMarsSurfaceMaterial,
   createMoonPhaseEclipseMaterial,
+  createPolarAuroraMaterial,
   createRockyMicroDetailMaterial,
   createSaturnRingShadowShader,
   createSaturnSurfaceShadowShader,
@@ -275,6 +281,14 @@ export function buildRealisticNodeModel(
     sharedMidSphereGeo: THREE.BufferGeometry;
     pixelRatio?: number;
     geometryDetailScale?: number;
+    lodOverride?: LodLevelOverride;
+    scaleMode?: 'visual' | 'scientific_relative';
+    customLibraryModel?: {
+      recordId: string;
+      version: number;
+      name: string;
+      buffer: ArrayBuffer;
+    };
     isDisposed?: () => boolean;
     onModelLoadProgress?: (state: ScientificModelLoadProgress) => void;
     onExternalObjectLoaded?: (obj: THREE.Object3D) => void;
@@ -308,7 +322,21 @@ export function buildRealisticNodeModel(
 
   const particleScale = Math.max(0.2, quality.particleBudgetMultiplier * dynamicScale);
   const segsHigh = Math.max(16, Math.round(quality.sphereSegments * (node.isPrimaryAnchor ? 1.0 : 0.85)));
-  const r = node.visualRadius;
+  const scaleFactor =
+    opts.scaleMode === 'scientific_relative'
+      ? node.modelArchetype === 'star_sun'
+        ? 1.45
+        : node.modelArchetype === 'planet_jupiter' || node.modelArchetype === 'planet_saturn'
+        ? 1.38
+        : node.modelArchetype === 'planet_uranus' || node.modelArchetype === 'planet_neptune'
+        ? 1.08
+        : node.modelArchetype.startsWith('planet_')
+        ? 0.72
+        : node.modelArchetype.startsWith('moon_')
+        ? 0.56
+        : 1.0
+      : 1.0;
+  const r = Math.max(0.18, node.visualRadius * scaleFactor);
 
   // Transparent pick sphere for crisp raycasting across particle/mesh models
   const pickGeo = trackGeo(new THREE.SphereGeometry(Math.max(0.34, r * 1.15), 12, 8));
@@ -327,8 +355,70 @@ export function buildRealisticNodeModel(
   const sciSpec = getScientificModelSpec(node.id);
   const texKind = archetypeToTextureKind(node.modelArchetype);
 
+  // -1. USER / STANDALONE MODEL LIBRARY BINARY (.GLB) OVERRIDE
+  if (opts.customLibraryModel?.buffer) {
+    const libSlot = new THREE.Group();
+    libSlot.name = `orion-library-model-${opts.customLibraryModel.recordId}`;
+    const placeholderGeo = trackGeo(new THREE.SphereGeometry(Math.max(0.28, r * 0.8), 16, 12));
+    const placeholderMat = trackMat(
+      new THREE.MeshStandardMaterial({
+        color: new THREE.Color(node.colorHex),
+        roughness: 0.6,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.45,
+      })
+    );
+    libSlot.add(new THREE.Mesh(placeholderGeo, placeholderMat));
+    lod.addLevel(libSlot, 0);
+
+    const lowLibMat = trackMat(new THREE.MeshStandardMaterial({ color: new THREE.Color(node.colorHex), roughness: 0.75 }));
+    const lowLibMesh = new THREE.Mesh(opts.sharedLowSphereGeo, lowLibMat);
+    lowLibMesh.scale.setScalar(r);
+    lod.addLevel(lowLibMesh, Math.max(24, r * 30));
+
+    try {
+      const loader = new GLTFLoader();
+      const bufferCopy = opts.customLibraryModel.buffer.slice(0);
+      loader.parse(
+        bufferCopy,
+        '',
+        (gltf) => {
+          const loaded = gltf.scene || gltf.scenes?.[0];
+          if (!loaded) return;
+          if (isDisposed?.()) {
+            disposeObject3D(loaded);
+            return;
+          }
+          const box = new THREE.Box3().setFromObject(loaded);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+          const maxDim = Math.max(size.x, size.y, size.z, 0.001);
+          const desired = Math.max(0.7, r * 2.2);
+          const s = desired / maxDim;
+          loaded.position.sub(center.multiplyScalar(s));
+          loaded.scale.multiplyScalar(s);
+          loaded.userData = {
+            nodeId: node.id,
+            libraryModelId: opts.customLibraryModel?.recordId,
+            spinSpeed: texKind ? 0.001 : 0.0006,
+          };
+          libSlot.clear();
+          libSlot.add(loaded);
+          opts.onExternalObjectLoaded?.(loaded);
+        },
+        () => {
+          // Leave clean wireframe fallback if GLB parse fails
+        }
+      );
+    } catch {
+      // Fallback already added
+    }
+  }
   // 0. PHASE 7: REAL NASA 3D MODELS (GLB/STL) & BESPOKE SCIENTIFIC 3D RECONSTRUCTIONS
-  if (sciSpec) {
+  else if (sciSpec) {
     const recon = buildScientificReconstructionModel(
       sciSpec,
       Math.max(r, sciSpec.previewRadius * 0.72),
@@ -346,6 +436,7 @@ export function buildRealisticNodeModel(
       qualityId: quality.id,
       pixelRatio: opts.pixelRatio,
       geometryDetailScale: opts.geometryDetailScale,
+      lodOverride: opts.lodOverride,
     });
     lod.addLevel(highSlot, 0);
     lod.addLevel(recon.midGroup, Math.max(midDist * 1.4, 24));
@@ -682,6 +773,26 @@ export function buildRealisticNodeModel(
         atmosphereSunMaterials.push(atmoMat);
         highGroup.add(new THREE.Mesh(atmoGeo, atmoMat));
       }
+
+      // Dynamic Polar Aurorae Ovals on Earth, Jupiter, and Saturn magnetic poles
+      if (texKind === 'earth' || texKind === 'jupiter' || texKind === 'saturn') {
+        const auroraGeo = trackGeo(
+          new THREE.SphereGeometry(
+            r * 1.028,
+            Math.max(20, segsHigh - 12),
+            Math.max(14, Math.floor(segsHigh * 0.5))
+          )
+        );
+        const auroraMat =
+          texKind === 'earth'
+            ? createPolarAuroraMaterial('#34d399', '#a855f7', 0.92)
+            : createPolarAuroraMaterial('#38bdf8', '#c084fc', 0.72);
+        animatedMaterials.push(auroraMat);
+        trackMat(auroraMat);
+        const auroraMesh = new THREE.Mesh(auroraGeo, auroraMat);
+        auroraMesh.name = `polar-aurora-${texKind}`;
+        tiltGroup.add(auroraMesh);
+      }
     }
 
     // Enceladus south polar cryo-plume volumetric vapor
@@ -805,6 +916,7 @@ export function buildRealisticNodeModel(
       qualityId: quality.id,
       pixelRatio: opts.pixelRatio,
       geometryDetailScale: opts.geometryDetailScale,
+      lodOverride: opts.lodOverride,
     });
     lod.addLevel(highGroup, 0);
     lod.addLevel(midLevelObj, midDist);
@@ -951,10 +1063,12 @@ export function buildRealisticNodeModel(
 
     lod.addLevel(bhGroup, 0);
   }
-  // 4. GALAXIES (Spiral Arms + Absorbing Dust Lanes + Golden Bulge)
+  // 4. GALAXIES (Spiral Arms + Dust Lanes + Elliptical + Lenticular S0 + Dust-Lane Edge-On + Irregular)
   else if (
     node.modelArchetype === 'galaxy_spiral' ||
     node.modelArchetype === 'galaxy_elliptical' ||
+    node.modelArchetype === 'galaxy_lenticular' ||
+    node.modelArchetype === 'galaxy_dust_lane' ||
     node.modelArchetype === 'galaxy_irregular'
   ) {
     const galGroup = new THREE.Group();
@@ -980,7 +1094,6 @@ export function buildRealisticNodeModel(
       pts.rotation.set(...rot);
       galGroup.add(pts);
 
-      // Absorbing dark dust lanes inside spiral arms
       if (quality.enableVolumetrics) {
         const dust = buildPointCloudObject(
           'galaxy_dust',
@@ -998,6 +1111,50 @@ export function buildRealisticNodeModel(
         dust.rotation.set(...rot);
         galGroup.add(dust);
       }
+    } else if (node.modelArchetype === 'galaxy_lenticular') {
+      // Smooth gas-poor S0 lenticular lens disk + prominent golden bulge (no spiral arms)
+      const lensPts = buildPointCloudObject(
+        'galaxy_lenticular',
+        Math.round(480 * particleScale),
+        galR * 0.96,
+        seed,
+        20,
+        0.88,
+        disposableGeometries,
+        disposableMaterials
+      );
+      lensPts.rotation.set(0.55, 0.15, -0.22);
+      galGroup.add(lensPts);
+    } else if (node.modelArchetype === 'galaxy_dust_lane') {
+      // Edge-on galaxy with bright central bulge + dark bisecting equatorial dust belt (e.g. M104 / Cen A)
+      const bulgePts = buildPointCloudObject(
+        'galaxy_lenticular',
+        Math.round(420 * particleScale),
+        galR * 1.05,
+        seed,
+        21,
+        0.9,
+        disposableGeometries,
+        disposableMaterials
+      );
+      bulgePts.rotation.set(1.38, 0.08, -0.18);
+      galGroup.add(bulgePts);
+
+      const dustRingPts = buildPointCloudObject(
+        'galaxy_dust_lane',
+        Math.round(280 * particleScale),
+        galR * 1.08,
+        seed + 29,
+        30,
+        0.65,
+        disposableGeometries,
+        disposableMaterials,
+        undefined,
+        false,
+        true
+      );
+      dustRingPts.rotation.set(1.38, 0.08, -0.18);
+      galGroup.add(dustRingPts);
     } else if (node.modelArchetype === 'galaxy_elliptical') {
       const isAgn = /m87|3c273|ton-618|agn|seyfert|quasar/i.test(node.id);
       const pts = buildPointCloudObject(
@@ -1198,7 +1355,7 @@ export function buildRealisticNodeModel(
     craft.userData = { nodeId: node.id, spinSpeed: 0.002 };
     lod.addLevel(craft, 0);
   }
-  // 8. INDIVIDUAL HERO SPECTRAL STAR
+  // 8. INDIVIDUAL HERO SPECTRAL & VARIABLE STAR
   else {
     const starGroup = new THREE.Group();
     const starCol = new THREE.Color(node.colorHex);
@@ -1213,6 +1370,15 @@ export function buildRealisticNodeModel(
     );
     const core = new THREE.Mesh(opts.sharedMidSphereGeo, mat);
     core.scale.setScalar(r * (isSelected ? 1.32 : 1.0));
+    if (node.variablePulsePeriodDays) {
+      core.userData = {
+        nodeId: node.id,
+        variablePulsePeriodDays: node.variablePulsePeriodDays,
+        variablePulseAmp: node.variablePulseAmp ?? 0.2,
+        baseScale: r * (isSelected ? 1.32 : 1.0),
+        baseEmissiveIntensity: (isSelected ? 1.5 : 1.02) * node.luminosityScale,
+      };
+    }
     starGroup.add(core);
 
     const spMat = trackMat(

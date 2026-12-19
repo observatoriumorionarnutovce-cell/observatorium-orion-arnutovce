@@ -26,6 +26,7 @@ import {
   GraphicsQualityConfig,
   GraphicsQualityPresetId,
   GraphicsQualitySelection,
+  LodLevelOverride,
   UniversePerformanceTelemetry,
   computeEffectivePixelRatio,
   computeOpticalZoomDistance,
@@ -63,6 +64,13 @@ const _sunProjVec = new THREE.Vector3();
 const _frustum = new THREE.Frustum();
 const _projScreenMatrix = new THREE.Matrix4();
 
+export interface AssignedLibraryModelEntry {
+  recordId: string;
+  version: number;
+  name: string;
+  buffer: ArrayBuffer;
+}
+
 interface OrionUniverseCanvasProps {
   tierId: UniverseScaleTierId;
   nodes: UniverseNode3D[];
@@ -76,6 +84,10 @@ interface OrionUniverseCanvasProps {
   cameraRequestNonce: number;
   cameraTargetPosition?: [number, number, number];
   zoomDeltaSignal: { seq: number; factor: number };
+  scaleMode?: 'visual' | 'scientific_relative';
+  lodOverride?: LodLevelOverride;
+  measurementPair?: [string, string] | null;
+  assignedLibraryModels?: Record<string, AssignedLibraryModelEntry>;
   onSelectNode: (node: UniverseNode3D) => void;
   onCameraTelemetry?: (distanceUnits: number) => void;
   onPerformanceTelemetry?: (telemetry: UniversePerformanceTelemetry) => void;
@@ -161,6 +173,10 @@ export function OrionUniverseCanvas({
   cameraRequestNonce,
   cameraTargetPosition,
   zoomDeltaSignal,
+  scaleMode = 'visual',
+  lodOverride = 'auto',
+  measurementPair = null,
+  assignedLibraryModels,
   onSelectNode,
   onCameraTelemetry,
   onPerformanceTelemetry,
@@ -215,6 +231,7 @@ export function OrionUniverseCanvas({
     lodObjects: THREE.LOD[];
     nodeRootsById: Map<string, THREE.Object3D>;
     spinObjects: THREE.Object3D[];
+    variableStarCores: THREE.Mesh[];
     animatedShaders: THREE.ShaderMaterial[];
     animatedStandardMaterials: THREE.MeshStandardMaterial[];
     earthDayNightMaterials: THREE.MeshStandardMaterial[];
@@ -236,6 +253,7 @@ export function OrionUniverseCanvas({
     gridGroup?: THREE.Group;
     schematicGroup?: THREE.Group;
     deepSkyGroup?: THREE.Group;
+    measurementGroup?: THREE.Group;
     texManager?: OrionTextureManager;
     perfMonitor?: AdaptivePerformanceMonitor;
     sharedLowSphereGeo?: THREE.BufferGeometry;
@@ -255,6 +273,7 @@ export function OrionUniverseCanvas({
     lodObjects: [],
     nodeRootsById: new Map(),
     spinObjects: [],
+    variableStarCores: [],
     animatedShaders: [],
     animatedStandardMaterials: [],
     earthDayNightMaterials: [],
@@ -499,7 +518,8 @@ export function OrionUniverseCanvas({
     const gridGroup = new THREE.Group();
     const schematicGroup = new THREE.Group();
     const deepSkyGroup = new THREE.Group();
-    dynamicGroup.add(gridGroup, schematicGroup, orbitsGroup, deepSkyGroup);
+    const measurementGroup = new THREE.Group();
+    dynamicGroup.add(gridGroup, schematicGroup, orbitsGroup, deepSkyGroup, measurementGroup);
     scene.add(dynamicGroup);
 
     sceneStateRef.current.camera = camera;
@@ -509,6 +529,7 @@ export function OrionUniverseCanvas({
     sceneStateRef.current.gridGroup = gridGroup;
     sceneStateRef.current.schematicGroup = schematicGroup;
     sceneStateRef.current.deepSkyGroup = deepSkyGroup;
+    sceneStateRef.current.measurementGroup = measurementGroup;
 
     // Free-flight keyboard tracking
     const pressedKeys = new Set<string>();
@@ -900,7 +921,7 @@ export function OrionUniverseCanvas({
         }
       }
 
-      // Advance animated GLSL shaders (Solar Photosphere, Accretion Disk & Jupiter Zonal Bands)
+      // Advance animated GLSL shaders (Solar Photosphere, Polar Aurorae, Accretion Disk & Jupiter Zonal Bands)
       const elapsedSec = (nowMs - shaderStartTime) * 0.001;
       for (let i = 0; i < st.animatedShaders.length; i++) {
         const mat = st.animatedShaders[i];
@@ -912,6 +933,19 @@ export function OrionUniverseCanvas({
         const stdMat = st.animatedStandardMaterials[i];
         if (stdMat.userData.uTime) {
           stdMat.userData.uTime.value = elapsedSec;
+        }
+      }
+      // Subtle scientifically illustrative brightness pulsation on variable stars (e.g., Betelgeuse, Polaris, Mira)
+      for (let i = 0; i < st.variableStarCores.length; i++) {
+        const starCore = st.variableStarCores[i];
+        const amp = (starCore.userData.variablePulseAmp as number) || 0.2;
+        const baseScale = (starCore.userData.baseScale as number) || 0.4;
+        const baseEmissive = (starCore.userData.baseEmissiveIntensity as number) || 1.0;
+        const wave = Math.sin(elapsedSec * 2.1 + i * 0.85);
+        starCore.scale.setScalar(baseScale * (1 + wave * amp * 0.22));
+        const mat = starCore.material as THREE.MeshStandardMaterial;
+        if (mat && 'emissiveIntensity' in mat) {
+          mat.emissiveIntensity = Math.max(0.45, baseEmissive * (1 + wave * amp));
         }
       }
 
@@ -1171,13 +1205,21 @@ export function OrionUniverseCanvas({
     if (st.deepSkyGroup) st.deepSkyGroup.visible = layers.deepSkyObjects;
   }, [layers]);
 
+  const assignedLibKey = useMemo(() => {
+    if (!assignedLibraryModels) return '';
+    return Object.entries(assignedLibraryModels)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([objId, m]) => `${objId}:${m.recordId}:v${m.version}`)
+      .join('|');
+  }, [assignedLibraryModels]);
+
   // Structural identity key: time playback changes node positions, NOT topology, so WebGL never rebuilds on clock ticks!
   const nodesStructuralKey = useMemo(
     () => nodes.map((n) => n.id).join('|'),
     [nodes]
   );
 
-  // Structural Scene Graph Rebuild (runs ONLY on tier change, selection change, quality change, or structural node change)
+  // Structural Scene Graph Rebuild (runs ONLY on tier change, selection change, quality change, scale/LOD toggle, or library GLB change)
   useEffect(() => {
     const st = sceneStateRef.current;
     if (
@@ -1210,7 +1252,9 @@ export function OrionUniverseCanvas({
       st.dynamicGroup.position.set(0, 0, 0);
       st.worldRebaseOffset.set(0, 0, 0);
       st.originRebased = false;
-      const persistent = new Set([st.gridGroup, st.schematicGroup, st.orbitsGroup, st.deepSkyGroup]);
+      const persistent = new Set(
+        [st.gridGroup, st.schematicGroup, st.orbitsGroup, st.deepSkyGroup, st.measurementGroup].filter(Boolean) as THREE.Group[]
+      );
       for (const child of [...st.dynamicGroup.children]) {
         if (!persistent.has(child as THREE.Group)) {
           st.dynamicGroup.remove(child);
@@ -1230,6 +1274,7 @@ export function OrionUniverseCanvas({
     st.lodObjects = [];
     st.nodeRootsById.clear();
     st.spinObjects = [];
+    st.variableStarCores = [];
     st.animatedShaders = [];
     st.animatedStandardMaterials = [];
     st.earthDayNightMaterials = [];
@@ -1501,6 +1546,9 @@ export function OrionUniverseCanvas({
         sharedMidSphereGeo: st.sharedMidSphereGeo,
         pixelRatio: st.renderer?.getPixelRatio() ?? 1,
         geometryDetailScale: manualOverrides?.geometryDetailScale ?? 1,
+        lodOverride,
+        scaleMode,
+        customLibraryModel: assignedLibraryModels?.[node.id],
         isDisposed: () => cancelled || st.isSceneDisposed,
         onModelLoadProgress: (prog) => {
           onModelLoadProgressRef.current?.(prog);
@@ -1533,6 +1581,9 @@ export function OrionUniverseCanvas({
         if (child.userData?.spinSpeed) {
           st.spinObjects.push(child);
         }
+        if (child instanceof THREE.Mesh && child.userData?.variablePulsePeriodDays) {
+          st.variableStarCores.push(child);
+        }
       });
 
       if (
@@ -1555,7 +1606,17 @@ export function OrionUniverseCanvas({
     return () => {
       cancelled = true;
     };
-  }, [tierId, nodesStructuralKey, selectedNodeId, effectiveQualityId, dynamicScale, overridesKey]);
+  }, [
+    tierId,
+    nodesStructuralKey,
+    selectedNodeId,
+    effectiveQualityId,
+    dynamicScale,
+    overridesKey,
+    scaleMode,
+    lodOverride,
+    assignedLibKey,
+  ]);
 
   // High-Frequency In-Place Orbital & Solar Phase Sync (0 geometry/material teardown on time ticks!)
   useEffect(() => {
@@ -1705,6 +1766,50 @@ export function OrionUniverseCanvas({
       st.prevSelectedWorldPos = undefined;
     }
   }, [nodes, simTimeMs, tierId, followSelected, selectedNodeId]);
+
+  // Phase 7: Distance Measurement Overlay Line (connects A <-> B directly in 3D space)
+  useEffect(() => {
+    const st = sceneStateRef.current;
+    const mGroup = st.measurementGroup;
+    if (!mGroup) return;
+
+    while (mGroup.children.length > 0) {
+      const ch = mGroup.children[0];
+      mGroup.remove(ch);
+      if (ch instanceof THREE.Line || ch instanceof THREE.Mesh) {
+        ch.geometry?.dispose();
+        if (Array.isArray(ch.material)) ch.material.forEach((m) => m.dispose());
+        else ch.material?.dispose();
+      }
+    }
+
+    if (!measurementPair) return;
+    const nodeA = nodes.find((n) => n.id === measurementPair[0]);
+    const nodeB = nodes.find((n) => n.id === measurementPair[1]);
+    if (!nodeA || !nodeB) return;
+
+    const pA = new THREE.Vector3(...nodeA.position);
+    const pB = new THREE.Vector3(...nodeB.position);
+    const geo = new THREE.BufferGeometry().setFromPoints([pA, pB]);
+    const mat = new THREE.LineDashedMaterial({
+      color: 0x49e6da,
+      dashSize: 0.45,
+      gapSize: 0.25,
+      transparent: true,
+      opacity: 0.92,
+    });
+    const line = new THREE.Line(geo, mat);
+    line.computeLineDistances();
+    mGroup.add(line);
+
+    const endGeo = new THREE.SphereGeometry(0.18, 10, 8);
+    const endMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b });
+    const dotA = new THREE.Mesh(endGeo, endMat);
+    dotA.position.copy(pA);
+    const dotB = new THREE.Mesh(endGeo, endMat);
+    dotB.position.copy(pB);
+    mGroup.add(dotA, dotB);
+  }, [measurementPair, nodes, tierId]);
 
   // Smooth camera transition when Scale Tier changes OR user triggers Reset/Fly-To
   useEffect(() => {

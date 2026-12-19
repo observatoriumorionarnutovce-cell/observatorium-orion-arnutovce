@@ -1,6 +1,8 @@
 import express, { Request, Response, NextFunction } from 'express';
 import { GoogleGenAI } from '@google/genai';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import { MagazinePersistenceService } from './persistence';
 import { RepositoryError } from './magazineRepository';
 import { filterAndSortArticles } from '../utils/magazineLogic';
@@ -1507,6 +1509,109 @@ export function createApiRouter(options: ApiRouterOptions = {}) {
       res.json({ ok: true, settings });
     } catch (err) {
       handlePersistenceError(err, res, 'Nepodarilo sa uložiť nastavenie zobrazovania DSO fotografií.');
+    }
+  });
+
+  // =========================================================================
+  // 3D ASTRONOMICAL MODEL LIBRARY ROUTES (Phase 7B persistent .glb storage)
+  // =========================================================================
+  const MODEL_LIB_DIR = path.resolve(process.cwd(), 'data', 'universe-models');
+  const MODEL_MANIFEST_PATH = path.join(MODEL_LIB_DIR, 'manifest.json');
+  const SAFE_MODEL_ID_RE = /^[a-zA-Z0-9_-]{3,80}$/;
+
+  function readModelManifest(): Record<string, unknown>[] {
+    try {
+      if (!fs.existsSync(MODEL_MANIFEST_PATH)) return [];
+      const raw = fs.readFileSync(MODEL_MANIFEST_PATH, 'utf8');
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as Record<string, unknown>[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeModelManifest(items: Record<string, unknown>[]): void {
+    fs.mkdirSync(MODEL_LIB_DIR, { recursive: true });
+    fs.writeFileSync(MODEL_MANIFEST_PATH, JSON.stringify(items.slice(0, 400), null, 2), 'utf8');
+  }
+
+  router.get('/universe-models', (_req: Request, res: Response) => {
+    const records = readModelManifest();
+    res.json({ ok: true, records });
+  });
+
+  router.get('/universe-models/:id/binary', (req: Request, res: Response) => {
+    const id = String(req.params.id || '').trim();
+    if (!SAFE_MODEL_ID_RE.test(id)) {
+      res.status(400).json({ error: 'Neplatný identifikátor 3D modelu.' });
+      return;
+    }
+    const targetPath = path.resolve(MODEL_LIB_DIR, `${id}.glb`);
+    if (!targetPath.startsWith(MODEL_LIB_DIR + path.sep) || !fs.existsSync(targetPath)) {
+      res.status(404).json({ error: 'Binárny 3D model sa nenašiel.' });
+      return;
+    }
+    res.setHeader('Content-Type', 'model/gltf-binary');
+    res.sendFile(targetPath);
+  });
+
+  router.post('/universe-models', (req: Request, res: Response) => {
+    const body = (req.body || {}) as {
+      record?: Record<string, unknown>;
+      glbBase64?: string;
+    };
+    const record = body.record;
+    if (!record || typeof record !== 'object' || typeof record.id !== 'string' || !SAFE_MODEL_ID_RE.test(record.id)) {
+      res.status(400).json({ error: 'Neplatné metadáta 3D modelu.' });
+      return;
+    }
+    const modelId = record.id;
+
+    try {
+      fs.mkdirSync(MODEL_LIB_DIR, { recursive: true });
+      if (typeof body.glbBase64 === 'string' && body.glbBase64.length > 0) {
+        if (body.glbBase64.length > 4_000_000) {
+          res.status(413).json({ error: 'GLB súbor prekračuje limit 3 MB.' });
+          return;
+        }
+        const buf = Buffer.from(body.glbBase64, 'base64');
+        if (buf.byteLength < 20 || buf.readUInt32LE(0) !== 0x46546c67) {
+          res.status(400).json({ error: 'Odmietnutý súbor: chýba glTF binárna hlavička.' });
+          return;
+        }
+        const binPath = path.resolve(MODEL_LIB_DIR, `${modelId}.glb`);
+        if (!binPath.startsWith(MODEL_LIB_DIR + path.sep)) {
+          res.status(400).json({ error: 'Neplatná cieľová cesta súboru.' });
+          return;
+        }
+        fs.writeFileSync(binPath, buf);
+      }
+
+      const items = readModelManifest().filter((item) => item.id !== modelId);
+      items.unshift(record);
+      writeModelManifest(items);
+      res.json({ ok: true, id: modelId });
+    } catch {
+      res.status(500).json({ error: 'Nepodarilo sa uložiť 3D model na serveri.' });
+    }
+  });
+
+  router.delete('/universe-models/:id', (req: Request, res: Response) => {
+    const id = String(req.params.id || '').trim();
+    if (!SAFE_MODEL_ID_RE.test(id)) {
+      res.status(400).json({ error: 'Neplatný identifikátor 3D modelu.' });
+      return;
+    }
+    try {
+      const binPath = path.resolve(MODEL_LIB_DIR, `${id}.glb`);
+      if (binPath.startsWith(MODEL_LIB_DIR + path.sep) && fs.existsSync(binPath)) {
+        fs.unlinkSync(binPath);
+      }
+      const items = readModelManifest().filter((item) => item.id !== id);
+      writeModelManifest(items);
+      res.json({ ok: true, deletedId: id });
+    } catch {
+      res.status(500).json({ error: 'Nepodarilo sa odstrániť 3D model zo servera.' });
     }
   });
 

@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AstronomicalAuditSummary,
   AuditCategory,
   runAstronomicalUniverseAudit,
 } from '../../utils/orionUniverseAudit';
 import { UniverseScaleTierId } from '../../utils/orionUniverseData';
+import { StoredModel3DRecord, ensureModelLibrarySeeded } from '../../utils/orionModelLibrary';
 
 interface OrionAdminAuditDrawerProps {
   open: boolean;
   simTimeMs: number;
+  libraryRecords?: StoredModel3DRecord[];
   onClose: () => void;
   onSelectTier: (tierId: UniverseScaleTierId) => void;
   onFocusObjectId: (objectId: string, tierId?: UniverseScaleTierId) => void;
@@ -21,11 +23,13 @@ const AUDIT_CATEGORY_LABELS: { id: AuditCategory | 'all'; labelSk: string }[] = 
   { id: 'dimensions_collisions', labelSk: 'Rozmery & kolízie' },
   { id: 'orbits_tilt', labelSk: 'Dráhy & sklon' },
   { id: 'catalog_provenance', labelSk: 'Katalóg & pôvod' },
+  { id: 'model_library', labelSk: 'Knižnica 3D modelov' },
 ];
 
 export function OrionAdminAuditDrawer({
   open,
   simTimeMs,
+  libraryRecords,
   onClose,
   onSelectTier,
   onFocusObjectId,
@@ -33,12 +37,32 @@ export function OrionAdminAuditDrawer({
   const [categoryFilter, setCategoryFilter] = useState<AuditCategory | 'all'>('all');
   const [auditRunNonce, setAuditRunNonce] = useState(0);
   const [liveAuditTimestamp, setLiveAuditTimestamp] = useState<number>(() => simTimeMs);
+  const [fallbackLibRecords, setFallbackLibRecords] = useState<StoredModel3DRecord[]>([]);
+
+  useEffect(() => {
+    if (!open || (libraryRecords && libraryRecords.length > 0)) return;
+    let cancelled = false;
+    void ensureModelLibrarySeeded()
+      .then((recs) => {
+        if (!cancelled) setFallbackLibRecords(recs);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [open, libraryRecords]);
+
+  const effectiveLibRecords =
+    libraryRecords && libraryRecords.length > 0 ? libraryRecords : fallbackLibRecords;
 
   const summary: AstronomicalAuditSummary | null = useMemo(() => {
     if (!open) return null;
     void auditRunNonce;
-    return runAstronomicalUniverseAudit({ simTimeMs: liveAuditTimestamp });
-  }, [open, auditRunNonce, liveAuditTimestamp]);
+    return runAstronomicalUniverseAudit({
+      simTimeMs: liveAuditTimestamp,
+      libraryRecords: effectiveLibRecords,
+    });
+  }, [open, auditRunNonce, liveAuditTimestamp, effectiveLibRecords]);
 
   if (!open || !summary) return null;
 
@@ -166,6 +190,43 @@ export function OrionAdminAuditDrawer({
               </div>
             </div>
           </div>
+
+          {summary.modelLibraryMetrics && (
+            <div className="p-3 rounded-xl bg-[#090e1b] border border-[#F59E0B]/35 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-[10px] font-mono uppercase tracking-wider text-[#F59E0B]">
+                  Diagnostika Knižnice 3D modelov (glTF 2.0)
+                </div>
+                <div className="text-xs font-mono text-[#F4F6FC] mt-0.5 tabular-nums">
+                  {summary.modelLibraryMetrics.validGlbCount}/{summary.modelLibraryMetrics.totalModels}{' '}
+                  validných GLB ·{' '}
+                  {summary.modelLibraryMetrics.totalTriangles.toLocaleString('sk-SK')} trojuholníkov ·{' '}
+                  {(summary.modelLibraryMetrics.totalEstimatedVramBytes / 1024).toFixed(0)} KB VRAM
+                </div>
+              </div>
+              <div className="flex items-center gap-3 text-[11px] font-mono">
+                <span className="text-[#6EE7B7]">
+                  Priradené: {summary.modelLibraryMetrics.assignedModelCount}
+                </span>
+                <span className="text-[#CBD5E1]">
+                  Nepriradené: {summary.modelLibraryMetrics.unassignedModelCount}
+                </span>
+                <span
+                  className={
+                    summary.modelLibraryMetrics.errorModelCount +
+                      summary.modelLibraryMetrics.assignmentConflictCount ===
+                    0
+                      ? 'text-[#6EE7B7]'
+                      : 'text-[#FCA5A5]'
+                  }
+                >
+                  Chyby/Konflikty:{' '}
+                  {summary.modelLibraryMetrics.errorModelCount +
+                    summary.modelLibraryMetrics.assignmentConflictCount}
+                </span>
+              </div>
+            </div>
+          )}
 
           {/* Per-Tier Verification Strip */}
           <div className="flex flex-col gap-2">

@@ -70,6 +70,8 @@ export type ModelArchetype3D =
   | 'black_hole'
   | 'galaxy_spiral'
   | 'galaxy_elliptical'
+  | 'galaxy_lenticular'
+  | 'galaxy_dust_lane'
   | 'galaxy_irregular'
   | 'nebula_orion'
   | 'nebula_crab'
@@ -118,6 +120,8 @@ export interface UniverseNode3D {
   sceneDistanceUnits?: number;
   isScaleCompressed?: boolean;
   isCompanionOffset?: boolean;
+  variablePulsePeriodDays?: number;
+  variablePulseAmp?: number;
 }
 
 export interface UniverseLayerVisibility {
@@ -671,7 +675,20 @@ export function inferModelArchetype(article: EncyclopediaArticle): ModelArchetyp
 
   if (article.category === 'galaxie') {
     const typeLower = article.objectType.sk.toLowerCase();
-    if (/eliptick|lentikul|s0|e[0-7]/i.test(typeLower)) return 'galaxy_elliptical';
+    if (
+      id === 'm104' ||
+      id === 'm104-sombrero' ||
+      id === 'centaurus-a' ||
+      id === 'ngc-891' ||
+      id === 'ngc-4565' ||
+      /sombrero|prachov.*pás|vřeten|z boku/i.test(typeLower)
+    ) {
+      return 'galaxy_dust_lane';
+    }
+    if (/lentikul|šošovk|\bs0\b/i.test(typeLower)) {
+      return 'galaxy_lenticular';
+    }
+    if (/eliptick|e[0-7]/i.test(typeLower)) return 'galaxy_elliptical';
     if (/nepravideln|trpasli|irr|magellan|hviezdotvorn/i.test(typeLower)) return 'galaxy_irregular';
     return 'galaxy_spiral';
   }
@@ -807,6 +824,8 @@ function articleToNode3D(
   const referenceRecord = getAstronomicalReferenceRecord(article.id, article);
   const sceneDist = Math.hypot(pos[0], pos[1], pos[2]);
 
+  const varSpec = inferVariableStarPulseSpec(article);
+
   return {
     id: article.id,
     articleId: article.id,
@@ -836,7 +855,24 @@ function articleToNode3D(
     referenceRecord,
     sceneDistanceUnits: sceneDist,
     isScaleCompressed: true,
+    ...(varSpec ? varSpec : {}),
   };
+}
+
+export function inferVariableStarPulseSpec(
+  article: Pick<EncyclopediaArticle, 'id' | 'objectType'>
+): { variablePulsePeriodDays: number; variablePulseAmp: number } | undefined {
+  const id = article.id.toLowerCase();
+  const typeLower = (article.objectType?.sk || '').toLowerCase();
+  if (id === 'betelgeuse') return { variablePulsePeriodDays: 423, variablePulseAmp: 0.28 };
+  if (id === 'polaris') return { variablePulsePeriodDays: 3.97, variablePulseAmp: 0.14 };
+  if (id === 'antares') return { variablePulsePeriodDays: 1650, variablePulseAmp: 0.22 };
+  if (id === 'rigel') return { variablePulsePeriodDays: 25, variablePulseAmp: 0.12 };
+  if (id === 'eta-carinae') return { variablePulsePeriodDays: 2022, variablePulseAmp: 0.32 };
+  if (id === 'mira' || /cefeid|premen|mira|pulz/i.test(typeLower)) {
+    return { variablePulsePeriodDays: 5.37, variablePulseAmp: 0.25 };
+  }
+  return undefined;
 }
 
 function ensureIncluded(
@@ -1601,3 +1637,170 @@ export function formatOpenSpaceIsoTime(ms: number): string {
     d.getUTCHours()
   )}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
 }
+
+export interface TwoBodyDistanceMetrics {
+  physicalAvailable: boolean;
+  distanceKm: number | null;
+  distanceAu: number | null;
+  distanceLy: number | null;
+  distancePc: number | null;
+  lightTravelTimeSk: string;
+  sceneDistanceUnits: number;
+  methodSk: string;
+}
+
+export interface TwoBodySizeComparison {
+  diameterKmA: number | null;
+  diameterKmB: number | null;
+  ratioAToB: number | null;
+  massLabelA: string;
+  massLabelB: string;
+  massRatioAToB: number | null;
+  visualScaleRatio: number;
+}
+
+const AU_TO_KM = 149_597_870.7;
+const LY_TO_KM = 9_460_730_472_580.8;
+const LY_TO_AU = LY_TO_KM / AU_TO_KM;
+const PC_TO_LY = 3.26156;
+const C_KM_S = 299_792.458;
+
+function nodeHeliocentricLyVector(node: UniverseNode3D): [number, number, number] | null {
+  if (
+    typeof node.planetMeta?.semiMajorAxisAu === 'number' &&
+    node.planetMeta.semiMajorAxisAu >= 0
+  ) {
+    const rLy = node.planetMeta.semiMajorAxisAu / LY_TO_AU;
+    const [sx, sy, sz] = node.position;
+    const norm = Math.hypot(sx, sy, sz) || 1;
+    return [(sx / norm) * rLy, (sy / norm) * rLy, (sz / norm) * rLy];
+  }
+  const distLy =
+    typeof node.referenceRecord?.distanceLy === 'number'
+      ? node.referenceRecord.distanceLy
+      : typeof node.distanceLySort === 'number'
+      ? node.distanceLySort
+      : null;
+  if (distLy === null || !Number.isFinite(distLy) || distLy < 0) return null;
+  if (distLy === 0) return [0, 0, 0];
+  const ra = (node.raHours ?? 0) * 15 * (Math.PI / 180);
+  const dec = (node.decDeg ?? 0) * (Math.PI / 180);
+  return [
+    distLy * Math.cos(dec) * Math.cos(ra),
+    distLy * Math.sin(dec),
+    distLy * Math.cos(dec) * Math.sin(ra),
+  ];
+}
+
+export function formatLightTravelDurationSk(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return 'Údaj nie je dostupný';
+  if (seconds < 120) return `${seconds.toFixed(1)} s`;
+  if (seconds < 7200) return `${(seconds / 60).toFixed(1)} min`;
+  if (seconds < 86400 * 2) return `${(seconds / 3600).toFixed(2)} h`;
+  const days = seconds / 86400;
+  if (days < 365.25) return `${days.toFixed(1)} dňa`;
+  const years = days / 365.25;
+  if (years < 1000) return `${years.toFixed(2)} r. svetla`;
+  if (years < 1_000_000) return `${(years / 1000).toFixed(2)} tis. r.`;
+  return `${(years / 1_000_000).toFixed(2)} mil. r.`;
+}
+
+export function computeTwoBodyDistanceMetrics(
+  a: UniverseNode3D,
+  b: UniverseNode3D
+): TwoBodyDistanceMetrics {
+  const sceneDistanceUnits = Number(
+    Math.hypot(
+      a.position[0] - b.position[0],
+      a.position[1] - b.position[1],
+      a.position[2] - b.position[2]
+    ).toFixed(3)
+  );
+
+  // Special case: inside local scene using 3D position if both are orbital planets with semiMajorAxisAu
+  const va = nodeHeliocentricLyVector(a);
+  const vb = nodeHeliocentricLyVector(b);
+  if (!va || !vb) {
+    return {
+      physicalAvailable: false,
+      distanceKm: null,
+      distanceAu: null,
+      distanceLy: null,
+      distancePc: null,
+      lightTravelTimeSk: 'Údaj nie je dostupný',
+      sceneDistanceUnits,
+      methodSk: 'Vizuálna 3D vzdialenosť v scéne (chýbajú úplné katalógové súradnice ICRS)',
+    };
+  }
+
+  const distLy = Math.hypot(va[0] - vb[0], va[1] - vb[1], va[2] - vb[2]);
+  const distKm = distLy * LY_TO_KM;
+  const distAu = distLy * LY_TO_AU;
+  const distPc = distLy / PC_TO_LY;
+  const lightSec = distKm / C_KM_S;
+
+  return {
+    physicalAvailable: true,
+    distanceKm: distKm,
+    distanceAu: distAu,
+    distanceLy: distLy,
+    distancePc: distPc,
+    lightTravelTimeSk: formatLightTravelDurationSk(lightSec),
+    sceneDistanceUnits,
+    methodSk:
+      a.planetMeta && b.planetMeta
+        ? 'Heliocentrický 3D vektor zo skutočnej veľkej polosi a polohy (NASA JPL)'
+        : 'Priestorová euklidovská vzdialenosť v ICRS J2000 (RA, Dec, vzdialenosť)',
+  };
+}
+
+export function extractDiameterKm(node: UniverseNode3D): number | null {
+  if (typeof node.referenceRecord?.diameterKm === 'number' && node.referenceRecord.diameterKm > 0) {
+    return node.referenceRecord.diameterKm;
+  }
+  if (typeof node.referenceRecord?.radiusKm === 'number' && node.referenceRecord.radiusKm > 0) {
+    return node.referenceRecord.radiusKm * 2;
+  }
+  if (typeof node.planetMeta?.radiusKm === 'number' && node.planetMeta.radiusKm > 0) {
+    return node.planetMeta.radiusKm * 2;
+  }
+  return null;
+}
+
+export function computeTwoBodySizeComparison(
+  a: UniverseNode3D,
+  b: UniverseNode3D
+): TwoBodySizeComparison {
+  const diameterKmA = extractDiameterKm(a);
+  const diameterKmB = extractDiameterKm(b);
+  const ratioAToB =
+    diameterKmA !== null && diameterKmB !== null && diameterKmB > 0
+      ? diameterKmA / diameterKmB
+      : null;
+
+  const massA = a.referenceRecord?.massKg;
+  const massB = b.referenceRecord?.massKg;
+  const massRatioAToB =
+    typeof massA === 'number' && typeof massB === 'number' && massB > 0 ? massA / massB : null;
+
+  const massLabelA =
+    a.referenceRecord?.massLabelSk ||
+    (typeof massA === 'number' ? `${massA.toExponential(3)} kg` : 'Údaj nie je dostupný');
+  const massLabelB =
+    b.referenceRecord?.massLabelSk ||
+    (typeof massB === 'number' ? `${massB.toExponential(3)} kg` : 'Údaj nie je dostupný');
+
+  const visualScaleRatio =
+    a.visualRadius > 0 && b.visualRadius > 0 ? a.visualRadius / b.visualRadius : 1;
+
+  return {
+    diameterKmA,
+    diameterKmB,
+    ratioAToB,
+    massLabelA,
+    massLabelB,
+    massRatioAToB,
+    visualScaleRatio,
+  };
+}
+

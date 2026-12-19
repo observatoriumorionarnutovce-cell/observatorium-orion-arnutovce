@@ -14,6 +14,7 @@ export interface ParsedRoute {
   skyTargetArticleId?: string;
   universeScale?: string;
   universeObjectId?: string;
+  universeView?: 'atlas' | 'library';
   observingSection?: ObservingSubSection;
   encyclopediaArticleId?: string;
   encyclopediaHubMode?: 'catalog' | 'atlas' | 'science';
@@ -146,6 +147,12 @@ export function buildAppHash(rawPage: MainPageId, options?: NavigateOptions): st
     return '#encyklopedia';
   }
   if (page === 'orion-universe') {
+    if (options?.universeView === 'library') {
+      const base = '#orion-universe/kniznica';
+      return options?.universeObjectId
+        ? `${base}?objekt=${encodeURIComponent(options.universeObjectId)}`
+        : base;
+    }
     const base = options?.universeScale
       ? `#orion-universe/skala/${encodeURIComponent(options.universeScale)}`
       : '#orion-universe';
@@ -291,9 +298,14 @@ export function parseAppLocation(
 
   if (first === 'orion-universe' || first === 'universe' || first === 'vesmir-3d') {
     const sub = (segments[1] || '').toLowerCase();
+    const targetObj = hashParams.get('objekt') || searchParams.get('objekt') || undefined;
+    if (sub === 'kniznica' || sub === 'kniznica-modelov' || sub === 'library') {
+      const res: ParsedRoute = { page: 'orion-universe', universeView: 'library' };
+      if (targetObj) res.universeObjectId = targetObj;
+      return res;
+    }
     const scaleArg =
       sub === 'skala' && segments[2] ? decodeURIComponent(segments[2].trim()) : undefined;
-    const targetObj = hashParams.get('objekt') || searchParams.get('objekt') || undefined;
     const res: ParsedRoute = { page: 'orion-universe' };
     if (scaleArg) res.universeScale = scaleArg;
     if (targetObj) res.universeObjectId = targetObj;

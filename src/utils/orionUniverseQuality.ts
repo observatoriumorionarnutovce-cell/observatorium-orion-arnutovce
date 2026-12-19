@@ -267,12 +267,24 @@ export function computeRebasedOriginOffset(
  * LOD 2.0 adaptive threshold calculator factoring object radius, quality detail scale,
  * and pixel ratio so high-detail meshes persist closer on Ultra/HiDPI screens without abrupt pops.
  */
+export type LodLevelOverride = 'auto' | 'high' | 'medium' | 'low';
+
 export function computeAdaptiveLodDistances(opts: {
   radius: number;
   qualityId: GraphicsQualityPresetId;
   pixelRatio?: number;
   geometryDetailScale?: number;
+  lodOverride?: LodLevelOverride;
 }): { midDist: number; farDist: number } {
+  if (opts.lodOverride === 'high') {
+    return { midDist: 2500, farDist: 5000 };
+  }
+  if (opts.lodOverride === 'medium') {
+    return { midDist: 1.5, farDist: 2500 };
+  }
+  if (opts.lodOverride === 'low') {
+    return { midDist: 0.5, farDist: 1.0 };
+  }
   const tierFactor =
     opts.qualityId === 'ultra'
       ? 1.45

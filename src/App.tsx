@@ -182,6 +182,9 @@ export function App() {
   const [universeObjectId, setUniverseObjectId] = useState<string | undefined>(
     initialRoute.universeObjectId
   );
+  const [universeView, setUniverseView] = useState<'atlas' | 'library'>(
+    initialRoute.universeView || 'atlas'
+  );
   const [selectedProgram, setSelectedProgram] = useState<ProgramId | undefined>(
     initialRoute.program
   );
@@ -214,6 +217,7 @@ export function App() {
       skyTargetArticleId: initialRoute.skyTargetArticleId,
       universeScale: initialRoute.universeScale,
       universeObjectId: initialRoute.universeObjectId,
+      universeView: initialRoute.universeView,
       observingSection: initialRoute.observingSection,
       encyclopediaArticleId: initialRoute.encyclopediaArticleId,
       encyclopediaHubMode: initialRoute.encyclopediaHubMode,
@@ -336,6 +340,7 @@ export function App() {
         encyclopediaHubMode,
         encyclopediaCategory,
         encyclopediaArticleId,
+        universeView,
         profileUsername,
         magazineView,
         magazineCategoryTitle: activeMagCategory?.title,
@@ -364,6 +369,7 @@ export function App() {
     encyclopediaHubMode,
     encyclopediaCategory,
     encyclopediaArticleId,
+    universeView,
     profileUsername,
     magazineView,
     magazineCategorySlug,
@@ -402,6 +408,7 @@ export function App() {
       setSkyTargetArticleId(route.skyTargetArticleId);
       setUniverseScale(route.universeScale);
       setUniverseObjectId(route.universeObjectId);
+      setUniverseView(route.universeView || 'atlas');
       setObservingSection(route.observingSection || 'prehlad');
       setEncyclopediaArticleId(route.encyclopediaArticleId);
       setEncyclopediaHubMode(route.encyclopediaHubMode);
@@ -494,9 +501,11 @@ export function App() {
       if (page === 'orion-universe') {
         setUniverseScale(options?.universeScale);
         setUniverseObjectId(options?.universeObjectId);
+        setUniverseView(options?.universeView || 'atlas');
       } else {
         setUniverseScale(undefined);
         setUniverseObjectId(undefined);
+        setUniverseView('atlas');
       }
 
       if (page === 'profil') {
@@ -555,9 +564,14 @@ export function App() {
   );
 
   const handleSyncUniverseRoute = useCallback(
-    (opts: { universeScale?: string; universeObjectId?: string }) => {
+    (opts: {
+      universeScale?: string;
+      universeObjectId?: string;
+      universeView?: 'atlas' | 'library';
+    }) => {
       setUniverseScale(opts.universeScale);
       setUniverseObjectId(opts.universeObjectId);
+      setUniverseView(opts.universeView || 'atlas');
       const nextHash = buildAppHash('orion-universe', opts);
       if (window.location.hash !== nextHash) {
         window.location.hash = nextHash;
@@ -575,6 +589,7 @@ export function App() {
         encyclopediaHubMode,
         encyclopediaCategory,
         encyclopediaArticleId,
+        universeView,
         profileUsername,
         magazineView,
         magazineCategoryTitle: activeMagCategory?.title,
@@ -589,6 +604,7 @@ export function App() {
       encyclopediaHubMode,
       encyclopediaCategory,
       encyclopediaArticleId,
+      universeView,
       profileUsername,
       magazineView,
       activeMagCategory?.title,
@@ -726,6 +742,7 @@ export function App() {
                       onNavigate={handleNavigate}
                       initialScaleTier={universeScale as never}
                       initialObjectId={universeObjectId}
+                      initialView={universeView}
                       onSyncRoute={handleSyncUniverseRoute}
                     />
                   )}

@@ -72,6 +72,8 @@ export interface NavigateOptions {
   skyTargetArticleId?: string;
   universeScale?: string;
   universeObjectId?: string;
+  universeView?: 'atlas' | 'library';
+  universeModelId?: string;
   username?: string;
   anchor?: string;
   authMode?: 'login' | 'register' | 'forgot' | 'recovery';

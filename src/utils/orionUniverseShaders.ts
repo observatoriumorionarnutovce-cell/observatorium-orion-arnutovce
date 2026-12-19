@@ -1274,3 +1274,63 @@ export const CinematicGradingShader = {
     }
   `,
 };
+
+/**
+ * Polar Aurorae Oval Shader for Earth, Jupiter, and Saturn magnetic poles:
+ * renders shimmering multi-curtain oval ribbons around 65–78° geomagnetic latitude.
+ */
+export function createPolarAuroraMaterial(
+  primaryHex = '#34d399',
+  secondaryHex = '#a855f7',
+  intensity = 0.88
+): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uPrimaryColor: { value: new THREE.Color(primaryHex) },
+      uSecondaryColor: { value: new THREE.Color(secondaryHex) },
+      uIntensity: { value: intensity },
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vLocalDir;
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      void main() {
+        vLocalDir = normalize(position);
+        vNormal = normalize(normalMatrix * normal);
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uPrimaryColor;
+      uniform vec3 uSecondaryColor;
+      uniform float uIntensity;
+      varying vec3 vLocalDir;
+      varying vec3 vNormal;
+      varying vec3 vViewPos;
+      ${GLSL_NOISE3_HELPERS}
+      void main() {
+        float absY = abs(vLocalDir.y);
+        // Oval band concentrated around ~68° - 76° latitude (sin(lat) ~ 0.90 - 0.97)
+        float oval = exp(-pow((absY - 0.93) * 26.0, 2.0));
+        if (oval < 0.01) discard;
+        float lon = atan(vLocalDir.z, vLocalDir.x);
+        float curtain = 0.52 + 0.48 * sin(lon * 7.0 + uTime * 0.9 + noise3u(vLocalDir * 6.0) * 3.2);
+        float shimmer = noise3u(vec3(cos(lon) * 4.0, absY * 12.0 - uTime * 0.35, sin(lon) * 4.0));
+        float ndotv = abs(dot(normalize(vNormal), normalize(vViewPos)));
+        float limbBoost = mix(0.65, 1.4, 1.0 - ndotv);
+        vec3 col = mix(uPrimaryColor, uSecondaryColor, smoothstep(0.35, 0.85, shimmer));
+        float alpha = clamp(oval * curtain * (0.45 + 0.55 * shimmer) * uIntensity * limbBoost, 0.0, 0.9);
+        gl_FragColor = vec4(col * 1.35, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
+}
+
