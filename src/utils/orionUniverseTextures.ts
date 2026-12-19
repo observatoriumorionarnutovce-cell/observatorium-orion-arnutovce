@@ -268,6 +268,13 @@ function configureTexture(tex: THREE.Texture, maxAniso: number, srgb = true): TH
   return tex;
 }
 
+function makeHeadlessDataTexture(srgb: boolean): THREE.DataTexture {
+  const tex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1);
+  tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D, ImageData] {
   const canvas = document.createElement('canvas');
   canvas.width = w;
@@ -1102,6 +1109,21 @@ export class OrionTextureManager {
       return existing;
     }
 
+    if (typeof document === 'undefined') {
+      const bundle: PlanetaryTextureBundle = {
+        colorMap: makeHeadlessDataTexture(true),
+        normalMap: makeHeadlessDataTexture(false),
+        bumpMap: makeHeadlessDataTexture(false),
+        roughnessMap: makeHeadlessDataTexture(false),
+        cloudsMap: kind === 'earth' ? makeHeadlessDataTexture(true) : undefined,
+        ringMap: kind === 'saturn' ? makeHeadlessDataTexture(true) : undefined,
+        creditSk: PLANETARY_TEXTURE_CREDITS[kind].sourceOrg,
+      };
+      this.cache.set(key, bundle);
+      this.touchKey(key);
+      return bundle;
+    }
+
     let bundle: PlanetaryTextureBundle;
     switch (kind) {
       case 'earth':
@@ -1161,6 +1183,12 @@ export class OrionTextureManager {
     const existing = this.glowTextures.get(key);
     if (existing) return existing;
 
+    if (typeof document === 'undefined') {
+      const tex = makeHeadlessDataTexture(true);
+      this.glowTextures.set(key, tex);
+      return tex;
+    }
+
     const size = 128;
     const canvas = document.createElement('canvas');
     canvas.width = size;
@@ -1183,6 +1211,12 @@ export class OrionTextureManager {
     const key = '__solar_flare_anamorphic__';
     const existing = this.glowTextures.get(key);
     if (existing) return existing;
+
+    if (typeof document === 'undefined') {
+      const tex = makeHeadlessDataTexture(true);
+      this.glowTextures.set(key, tex);
+      return tex;
+    }
 
     const size = 256;
     const canvas = document.createElement('canvas');
@@ -1350,6 +1384,9 @@ export class OrionTextureManager {
  * Legacy helper exports retained so external imports never break cleanly.
  */
 export function createRadialGlowTexture(innerHex: string, outerHex: string): THREE.Texture {
+  if (typeof document === 'undefined') {
+    return makeHeadlessDataTexture(true);
+  }
   const size = 128;
   const canvas = document.createElement('canvas');
   canvas.width = size;

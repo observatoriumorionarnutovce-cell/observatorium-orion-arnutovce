@@ -10,6 +10,12 @@ import {
 } from '../../utils/orionUniverseRealModels';
 import { SmartImage } from '../SmartImage';
 
+import {
+  formatDistanceWithUnitsSk,
+  formatMassDisplaySk,
+  getAstronomicalReferenceRecord,
+} from '../../utils/orionUniverseReferenceCatalog';
+
 interface OrionUniverseObjectPanelProps {
   selectedNode?: UniverseNode3D;
   article?: EncyclopediaArticle;
@@ -22,9 +28,23 @@ interface OrionUniverseObjectPanelProps {
   onRequestLoadHeavyModel?: (modelId: string) => void;
 }
 
+export function formatParameterValueSk(valueSk: string, unit?: string): string {
+  const cleanVal = (valueSk || '').trim();
+  const cleanUnit = (unit || '').trim();
+  if (!cleanUnit) return cleanVal;
+  const escaped = cleanUnit.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (new RegExp(`(?:^|\\s)${escaped}$`, 'i').test(cleanVal)) {
+    return cleanVal;
+  }
+  return `${cleanVal} ${cleanUnit}`;
+}
+
 function formatDiameter(diameterKm?: number): string {
   if (typeof diameterKm !== 'number' || !Number.isFinite(diameterKm) || diameterKm <= 0) {
     return 'Údaj nie je dostupný';
+  }
+  if (diameterKm >= 1e15) {
+    return `${(diameterKm / 9.46073e12).toLocaleString('sk-SK', { maximumFractionDigits: 1 })} ly`;
   }
   if (diameterKm >= 1_000_000_000) {
     return `${(diameterKm / 1_000_000_000).toLocaleString('sk-SK', { maximumFractionDigits: 2 })} mld. km`;
@@ -68,6 +88,10 @@ export function OrionUniverseObjectPanel({
     );
   }
 
+  const refRecord =
+    selectedNode?.referenceRecord ??
+    (activeId ? getAstronomicalReferenceRecord(activeId, article) : undefined);
+
   const title = sciSpec?.nameSk || article?.name.sk || selectedNode?.nameSk || 'Neznámy objekt';
   const designation =
     sciSpec?.designation ||
@@ -75,14 +99,21 @@ export function OrionUniverseObjectPanel({
     selectedNode?.scientificDesignation ||
     'Údaj nie je dostupný';
   const objectType = article?.objectType.sk || selectedNode?.objectTypeSk || 'Astronomický objekt';
-  const distanceLabel =
-    sciSpec?.distanceLabelSk ||
-    article?.distanceLabel.sk ||
-    selectedNode?.distanceLabelSk ||
-    'Údaj nie je dostupný';
+  const distanceLabel = formatDistanceWithUnitsSk(
+    refRecord,
+    sciSpec?.distanceLabelSk || article?.distanceLabel.sk || selectedNode?.distanceLabelSk
+  );
   const raLabel = article?.raFormatted || selectedNode?.raFormatted || 'Údaj nie je dostupný';
   const decLabel = article?.decFormatted || selectedNode?.decFormatted || 'Údaj nie je dostupný';
-  const diameterLabel = formatDiameter(article?.diameterKm);
+  const effectiveDiameterKm = refRecord?.diameterKm ?? article?.diameterKm;
+  const diameterLabel = formatDiameter(effectiveDiameterKm);
+  const radiusLabel =
+    typeof refRecord?.radiusKm === 'number'
+      ? formatDiameter(refRecord.radiusKm)
+      : typeof effectiveDiameterKm === 'number' && effectiveDiameterKm > 0
+      ? formatDiameter(effectiveDiameterKm / 2)
+      : 'Údaj nie je dostupný';
+  const massLabel = formatMassDisplaySk(refRecord);
   const magLabel =
     typeof article?.apparentMag === 'number'
       ? `${article.apparentMag.toLocaleString('sk-SK', { maximumFractionDigits: 2 })} mag`
@@ -91,6 +122,18 @@ export function OrionUniverseObjectPanel({
     typeof article?.surfaceTempK === 'number'
       ? `${article.surfaceTempK.toLocaleString('sk-SK')} K`
       : 'Údaj nie je dostupný';
+  const planetMeta = selectedNode?.planetMeta;
+  const orbitalSpeed = planetMeta?.orbitalVelocityKmS ?? refRecord?.orbitalVelocityKmS;
+  const eccentricity = planetMeta?.eccentricity ?? refRecord?.eccentricity;
+  const inclination = planetMeta?.inclinationDeg ?? refRecord?.inclinationDeg;
+  const semiMajorAxisAu = planetMeta?.semiMajorAxisAu ?? refRecord?.semiMajorAxisAu;
+  const axialTilt = planetMeta?.axialTiltDeg ?? refRecord?.axialTiltDeg;
+  const hasOrbitalMetrics =
+    typeof orbitalSpeed === 'number' ||
+    typeof eccentricity === 'number' ||
+    typeof inclination === 'number' ||
+    typeof semiMajorAxisAu === 'number' ||
+    typeof axialTilt === 'number';
 
   const isSchematic = Boolean(selectedNode?.isSchematicStructure);
   const qualityMeta = sciSpec ? MODEL_QUALITY_META[sciSpec.qualityTier] : undefined;
@@ -345,9 +388,9 @@ export function OrionUniverseObjectPanel({
 
       {/* Key Coordinates & Physical Readout */}
       <div className="grid grid-cols-2 gap-2.5 text-xs">
-        <div className="p-2.5 rounded-xl bg-[#090e1b] border border-[#18243A]">
+        <div className="p-2.5 rounded-xl bg-[#090e1b] border border-[#18243A] col-span-2">
           <div className="text-[10px] font-mono uppercase tracking-wider text-[#8995AA]">
-            Vzdialenosť
+            Vedecky overená vzdialenosť
           </div>
           <div className="font-mono text-[#F4F6FC] font-medium mt-0.5 tabular-nums">
             {distanceLabel}
@@ -356,10 +399,24 @@ export function OrionUniverseObjectPanel({
 
         <div className="p-2.5 rounded-xl bg-[#090e1b] border border-[#18243A]">
           <div className="text-[10px] font-mono uppercase tracking-wider text-[#8995AA]">
-            Rozmer / Priemer
+            Priemer / Polomer
           </div>
           <div className="font-mono text-[#F4F6FC] font-medium mt-0.5 tabular-nums">
             {diameterLabel}
+          </div>
+          {radiusLabel !== 'Údaj nie je dostupný' && (
+            <div className="text-[10px] font-mono text-[#8995AA] tabular-nums">
+              r = {radiusLabel}
+            </div>
+          )}
+        </div>
+
+        <div className="p-2.5 rounded-xl bg-[#090e1b] border border-[#18243A]">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-[#8995AA]">
+            Hmotnosť
+          </div>
+          <div className="font-mono text-[#F4F6FC] font-medium mt-0.5 tabular-nums">
+            {massLabel}
           </div>
         </div>
 
@@ -392,6 +449,90 @@ export function OrionUniverseObjectPanel({
         </div>
       </div>
 
+      {/* Orbital Dynamics & Axial Obliquity */}
+      {hasOrbitalMetrics && (
+        <div className="p-3 rounded-xl bg-[#090e1b] border border-[#18243A] flex flex-col gap-2 text-xs">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-[#F59E0B]">
+            Orbitálne parametre a orientácia osi
+          </div>
+          <div className="grid grid-cols-2 gap-2 font-mono text-[11px] tabular-nums">
+            {typeof semiMajorAxisAu === 'number' && (
+              <div>
+                <span className="text-[#8995AA]">Veľká polos: </span>
+                <span className="text-[#F4F6FC]">{semiMajorAxisAu} AU</span>
+              </div>
+            )}
+            {typeof orbitalSpeed === 'number' && (
+              <div>
+                <span className="text-[#8995AA]">Rýchlosť: </span>
+                <span className="text-[#F4F6FC]">{orbitalSpeed} km/s</span>
+              </div>
+            )}
+            {typeof eccentricity === 'number' && (
+              <div>
+                <span className="text-[#8995AA]">Excentricita: </span>
+                <span className="text-[#F4F6FC]">{eccentricity.toFixed(4)}</span>
+              </div>
+            )}
+            {typeof inclination === 'number' && (
+              <div>
+                <span className="text-[#8995AA]">Sklon dráhy: </span>
+                <span className="text-[#F4F6FC]">{inclination.toFixed(2)}°</span>
+              </div>
+            )}
+            {typeof axialTilt === 'number' && (
+              <div className="col-span-2">
+                <span className="text-[#8995AA]">Sklon rotačnej osi: </span>
+                <span className="text-[#49E6DA]">{axialTilt.toFixed(2)}°</span>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Explicit Separation: Physical Data vs Visual Compressed 3D Scene */}
+      {selectedNode && (
+        <div className="p-3 rounded-xl bg-[#060913] border border-[#18243A] flex flex-col gap-1.5 text-[11px] leading-relaxed">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#E6D49A]">
+              Skutočná vs. vizuálna 3D mierka
+            </span>
+            <span className="font-mono text-[10px] text-[#8995AA] tabular-nums">
+              Scéna: {(selectedNode.sceneDistanceUnits ?? Math.hypot(...selectedNode.position)).toFixed(2)} u
+            </span>
+          </div>
+          <p className="text-[#94A3B8]">
+            {refRecord?.provenance.measuredVsCompressedSk ||
+              'Rozostupy a polomery v 3D scéne sú logaritmicky komprimované pre plynulú navigáciu; číselné údaje vyššie sú presné vedecké hodnoty.'}
+          </p>
+          {selectedNode.isCompanionOffset && (
+            <div className="text-[10px] font-mono text-[#49E6DA]">
+              Lokálny vizuálny odstup: teleso zdieľa súradnice materského systému bez kolízie v 3D.
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Authoritative Data Provenance, Epoch & Uncertainty */}
+      {refRecord && (
+        <div className="p-3 rounded-xl bg-[#090e1b] border border-[#18243A] flex flex-col gap-1 text-[11px]">
+          <div className="text-[10px] font-mono uppercase tracking-wider text-[#49E6DA]">
+            Evidencia zdroja a neistoty merania
+          </div>
+          <div className="text-[#F4F6FC] font-medium">
+            {refRecord.provenance.source}
+            {refRecord.provenance.secondarySource ? ` · ${refRecord.provenance.secondarySource}` : ''}
+          </div>
+          <div className="font-mono text-[10px] text-[#8995AA]">
+            Verzia: {refRecord.provenance.dataVersion} · Epocha: {refRecord.provenance.epoch}
+          </div>
+          <div className="text-[#CBD5E1] text-[10px] leading-snug">
+            <span className="font-mono text-[#F59E0B]">Neistota: </span>
+            {refRecord.provenance.uncertaintySk}
+          </div>
+        </div>
+      )}
+
       {/* Scientific Summary from Encyclopedia */}
       {article?.summary?.sk && (
         <div className="flex flex-col gap-1.5">
@@ -416,8 +557,7 @@ export function OrionUniverseObjectPanel({
               >
                 <span className="text-[#8995AA]">{param.label.sk}</span>
                 <span className="font-mono text-[#F4F6FC] text-right tabular-nums">
-                  {param.value.sk}
-                  {param.unit ? ` ${param.unit}` : ''}
+                  {formatParameterValueSk(param.value.sk, param.unit)}
                 </span>
               </div>
             ))}

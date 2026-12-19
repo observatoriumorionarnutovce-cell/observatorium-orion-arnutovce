@@ -6,6 +6,10 @@ import {
   computeInitialMeanLongitudeRad,
   computeOrbitPoint3D,
 } from './solarSystem3D';
+import {
+  AstronomicalReferenceRecord,
+  getAstronomicalReferenceRecord,
+} from './orionUniverseReferenceCatalog';
 
 export type UniverseScaleTierId =
   | 'zem'
@@ -103,6 +107,17 @@ export interface UniverseNode3D {
   visualizationCreditSk: string;
   isPrimaryAnchor?: boolean;
   planetMeta?: PlanetBody3D;
+  orbitMeta?: {
+    orbitRadius3D: number;
+    inclinationDeg: number;
+    eccentricity: number;
+    argumentPerihelionDeg: number;
+    longitudeAscendingNodeDeg: number;
+  };
+  referenceRecord?: AstronomicalReferenceRecord;
+  sceneDistanceUnits?: number;
+  isScaleCompressed?: boolean;
+  isCompanionOffset?: boolean;
 }
 
 export interface UniverseLayerVisibility {
@@ -415,6 +430,140 @@ export function equatorialToCartesian(
   return [x, y, z];
 }
 
+// IAU J2000 North Galactic Pole constants (RA_GP = 192.85948°, Dec_GP = +27.12825°, l_NCP = 122.93192°)
+const RA_GP_RAD = (192.85948 * Math.PI) / 180;
+const DEC_GP_RAD = (27.12825 * Math.PI) / 180;
+const L_NCP_RAD = (122.93192 * Math.PI) / 180;
+
+export function equatorialToGalactic(
+  raHours: number,
+  decDeg: number
+): { lDeg: number; bDeg: number } {
+  const raRad = ((Number.isFinite(raHours) ? raHours : 0) * 15 * Math.PI) / 180;
+  const decRad =
+    (Math.max(-90, Math.min(90, Number.isFinite(decDeg) ? decDeg : 0)) * Math.PI) / 180;
+  const dRa = raRad - RA_GP_RAD;
+
+  const sinB =
+    Math.sin(decRad) * Math.sin(DEC_GP_RAD) +
+    Math.cos(decRad) * Math.cos(DEC_GP_RAD) * Math.cos(dRa);
+  const bRad = Math.asin(Math.max(-1, Math.min(1, sinB)));
+
+  const y = Math.cos(decRad) * Math.sin(dRa);
+  const x =
+    Math.sin(decRad) * Math.cos(DEC_GP_RAD) -
+    Math.cos(decRad) * Math.sin(DEC_GP_RAD) * Math.cos(dRa);
+  let lRad = L_NCP_RAD - Math.atan2(y, x);
+  lRad = ((lRad % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+
+  return {
+    lDeg: (lRad * 180) / Math.PI,
+    bDeg: (bRad * 180) / Math.PI,
+  };
+}
+
+export const MILKY_WAY_SOLAR_OFFSET_UNITS = 11.5;
+export const MILKY_WAY_GALACTIC_CENTER_DIST_LY = 26670;
+
+export function galacticToGalactocentric3D(
+  raHours: number,
+  decDeg: number,
+  distLy: number
+): [number, number, number] {
+  const { lDeg, bDeg } = equatorialToGalactic(raHours, decDeg);
+  const lRad = (lDeg * Math.PI) / 180;
+  const bRad = (bDeg * Math.PI) / 180;
+  const safeDist = Math.max(100, Number.isFinite(distLy) ? distLy : 8000);
+
+  // Power-compressed heliocentric radius around Sun: preserves exact R0 = 26,670 ly -> 11.5 u (Sgr A* at [0,0,0])
+  // while expanding nearby Orion-Arm nebulae/clusters (1,500–6,000 ly) for clear visual separation
+  const ratio = safeDist / MILKY_WAY_GALACTIC_CENTER_DIST_LY;
+  const distUnits =
+    ratio <= 1.15
+      ? 2.2 + Math.pow(ratio, 0.72) * (MILKY_WAY_SOLAR_OFFSET_UNITS - 2.2)
+      : MILKY_WAY_SOLAR_OFFSET_UNITS * 1.12 +
+        Math.log10(ratio / 1.15) * 18.5;
+
+  const dirX = Math.cos(bRad) * Math.cos(lRad);
+  const dirY = Math.sin(bRad);
+  const dirZ = Math.cos(bRad) * Math.sin(lRad);
+
+  // Sun resides at [-11.5, 0, 0]; vector toward l=0°, b=0° points along +X to Sgr A* at [0,0,0]
+  return [
+    -MILKY_WAY_SOLAR_OFFSET_UNITS + distUnits * dirX,
+    distUnits * dirY,
+    distUnits * dirZ,
+  ];
+}
+
+function deconflictCoLocatedNodes(nodes: UniverseNode3D[]): UniverseNode3D[] {
+  const placed: UniverseNode3D[] = [];
+  const hasConflict = (
+    pos: [number, number, number],
+    vRad: number
+  ): UniverseNode3D | undefined => {
+    for (const other of placed) {
+      const minGap = vRad + other.visualRadius + 0.36;
+      const dist = Math.hypot(
+        pos[0] - other.position[0],
+        pos[1] - other.position[1],
+        pos[2] - other.position[2]
+      );
+      if (dist < minGap) return other;
+    }
+    return undefined;
+  };
+
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i];
+    if (
+      node.isPrimaryAnchor ||
+      node.tierId === 'slnecna-sustava' ||
+      node.tierId === 'zem' ||
+      node.tierId === 'mesiac'
+    ) {
+      placed.push(node);
+      continue;
+    }
+    let pos: [number, number, number] = [...node.position];
+    const initialConflict = hasConflict(pos, node.visualRadius);
+    let nudged = false;
+    if (initialConflict) {
+      nudged = true;
+      for (let attempt = 0; attempt < 48; attempt++) {
+        const angle = ((attempt * 137.508 + i * 47) * Math.PI) / 180;
+        const elev = (((attempt % 7) - 3) * 0.48);
+        const ringR =
+          node.visualRadius +
+          initialConflict.visualRadius +
+          0.55 +
+          Math.floor(attempt / 6) * 0.72;
+        const candidate: [number, number, number] = [
+          initialConflict.position[0] + Math.cos(angle) * ringR,
+          initialConflict.position[1] + elev,
+          initialConflict.position[2] + Math.sin(angle) * ringR,
+        ];
+        if (!hasConflict(candidate, node.visualRadius)) {
+          pos = candidate;
+          break;
+        }
+        if (attempt === 47) pos = candidate;
+      }
+    }
+    placed.push(
+      nudged
+        ? {
+            ...node,
+            position: pos,
+            sceneDistanceUnits: Math.hypot(pos[0], pos[1], pos[2]),
+            isCompanionOffset: true,
+          }
+        : node
+    );
+  }
+  return placed;
+}
+
 export function categoryColorHex(category: EncyclopediaCategoryId | 'schematic'): {
   color: string;
   accent: string;
@@ -655,6 +804,8 @@ function articleToNode3D(
       : vizKind === 'orbital_model'
       ? 'Procedurálna 3D vedecká vizualizácia na základe planetárnych parametrov NASA/JPL'
       : '3D model z katalógových dát ESA Gaia / SIMBAD / Messier-NGC';
+  const referenceRecord = getAstronomicalReferenceRecord(article.id, article);
+  const sceneDist = Math.hypot(pos[0], pos[1], pos[2]);
 
   return {
     id: article.id,
@@ -682,6 +833,9 @@ function articleToNode3D(
     visualizationKind: vizKind,
     visualizationCreditSk: creditSk,
     isPrimaryAnchor: opts?.isPrimaryAnchor,
+    referenceRecord,
+    sceneDistanceUnits: sceneDist,
+    isScaleCompressed: true,
   };
 }
 
@@ -717,7 +871,7 @@ function ensureIncluded(
       visualizationKind: tier.visualizationKind,
     }
   );
-  return [node, ...nodes];
+  return deconflictCoLocatedNodes([...nodes, node]);
 }
 
 export function buildNodesForTier(
@@ -839,7 +993,15 @@ export function buildNodesForTier(
         body.meanLongitudeJ2000Deg,
         simTimeMs
       );
-      const p = computeOrbitPoint3D(body.orbitRadius3D, angleRad, body.inclinationDeg);
+      const p = computeOrbitPoint3D(
+        body.orbitRadius3D,
+        angleRad,
+        body.inclinationDeg,
+        body.eccentricity,
+        body.argumentPerihelionDeg,
+        body.longitudeAscendingNodeDeg
+      );
+      const referenceRecord = getAstronomicalReferenceRecord(artId, article);
       nodes.push({
         id: artId,
         articleId: artId,
@@ -866,10 +1028,20 @@ export function buildNodesForTier(
         visualizationKind: 'orbital_model',
         visualizationCreditSk: 'Procedurálna 3D vedecká vizualizácia na základe efemeríd NASA/JPL',
         planetMeta: body,
+        orbitMeta: {
+          orbitRadius3D: body.orbitRadius3D,
+          inclinationDeg: body.inclinationDeg,
+          eccentricity: body.eccentricity,
+          argumentPerihelionDeg: body.argumentPerihelionDeg,
+          longitudeAscendingNodeDeg: body.longitudeAscendingNodeDeg,
+        },
+        referenceRecord,
+        sceneDistanceUnits: Math.hypot(p.x, p.y, p.z),
+        isScaleCompressed: true,
       });
     }
 
-    // Place Earth's Moon + Martian, Galilean, Saturnian & Neptunian moons around their parent planets
+    // Place Earth's Moon + Martian, Galilean, Saturnian & Neptunian moons cleanly outside ring boundaries
     const marsNode = nodes.find((n) => n.id === 'mars');
     const earthNode = nodes.find((n) => n.id === 'earth');
     const jupiterNode = nodes.find((n) => n.id === 'jupiter');
@@ -889,9 +1061,10 @@ export function buildNodesForTier(
       { id: 'europa', parent: jupiterNode, orbitR: 2.75, angleOffset: 1.85, vRad: 0.19 },
       { id: 'moon-ganymede', parent: jupiterNode, orbitR: 3.45, angleOffset: 3.4, vRad: 0.25 },
       { id: 'moon-callisto', parent: jupiterNode, orbitR: 4.15, angleOffset: 5.1, vRad: 0.23 },
-      { id: 'moon-enceladus', parent: saturnNode, orbitR: 3.1, angleOffset: 1.1, vRad: 0.17 },
-      { id: 'titan', parent: saturnNode, orbitR: 3.95, angleOffset: 3.9, vRad: 0.27 },
-      { id: 'triton', parent: neptuneNode, orbitR: 2.05, angleOffset: 1.9, vRad: 0.2 },
+      // Saturn A-ring outer radius is 1.22 * 2.42 = 2.9524u -> Enceladus at 3.36u clears ring by > 0.23u
+      { id: 'moon-enceladus', parent: saturnNode, orbitR: 3.36, angleOffset: 1.1, vRad: 0.17 },
+      { id: 'titan', parent: saturnNode, orbitR: 4.22, angleOffset: 3.9, vRad: 0.27 },
+      { id: 'triton', parent: neptuneNode, orbitR: 2.15, angleOffset: 1.9, vRad: 0.2 },
     ];
     for (const mp of majorMoonPlacements) {
       if (!mp.parent) continue;
@@ -909,25 +1082,33 @@ export function buildNodesForTier(
     }
 
     const extraSolarIds = [
-      { id: 'pluto', radius: 38.5, period: 90560, lon: 238.9, vRad: 0.44 },
-      { id: 'ceres', radius: 15.8, period: 1681.6, lon: 95.9, vRad: 0.3 },
-      { id: 'eris', radius: 43.2, period: 203830, lon: 14.5, vRad: 0.4 },
-      { id: 'comet-halley', radius: 26.4, period: 27500, lon: 111.3, vRad: 0.28 },
-      { id: 'jwst', radius: 11.4, period: 365.256, lon: 102.0, vRad: 0.24 },
-      { id: 'mis-voyager-1', radius: 45.8, period: 250000, lon: 255.0, vRad: 0.26 },
+      { id: 'pluto', radius: 38.5, period: 90560, lon: 238.9, inc: 17.16, ecc: 0.2488, argP: 113.83, ascN: 110.3, vRad: 0.44 },
+      { id: 'ceres', radius: 15.8, period: 1681.6, lon: 95.9, inc: 10.59, ecc: 0.0758, argP: 73.6, ascN: 80.3, vRad: 0.3 },
+      { id: 'eris', radius: 43.2, period: 203830, lon: 14.5, inc: 44.04, ecc: 0.4361, argP: 151.6, ascN: 35.95, vRad: 0.4 },
+      { id: 'comet-halley', radius: 24.5, period: 27500, lon: 111.3, inc: 162.26, ecc: 0.78, argP: 111.33, ascN: 58.42, vRad: 0.28 },
+      { id: 'jwst', radius: 11.4, period: 365.256, lon: 102.0, inc: 0.0, ecc: 0.0167, argP: 114.2, ascN: -11.3, vRad: 0.24 },
+      { id: 'mis-voyager-1', radius: 45.8, period: 250000, lon: 255.0, inc: 35.0, ecc: 0, argP: 0, ascN: 0, vRad: 0.26 },
     ];
     for (const ex of extraSolarIds) {
       const art = ARTICLE_BY_ID.get(ex.id);
       if (!art) continue;
       const angle = computeInitialMeanLongitudeRad(ex.period, ex.lon, simTimeMs);
-      const p = computeOrbitPoint3D(ex.radius, angle, ex.id === 'pluto' ? 17.1 : 4.2);
-      nodes.push(
-        articleToNode3D(art, tierId, ex.radius, ex.radius, 0.00001, 0.01, {
-          overridePos: [p.x, p.y, p.z],
-          visualRadius: ex.vRad,
-          visualizationKind: 'orbital_model',
-        })
-      );
+      const p = computeOrbitPoint3D(ex.radius, angle, ex.inc, ex.ecc, ex.argP, ex.ascN);
+      const extraNode = articleToNode3D(art, tierId, ex.radius, ex.radius, 0.00001, 0.01, {
+        overridePos: [p.x, p.y, p.z],
+        visualRadius: ex.vRad,
+        visualizationKind: 'orbital_model',
+      });
+      if (ex.id !== 'mis-voyager-1') {
+        extraNode.orbitMeta = {
+          orbitRadius3D: ex.radius,
+          inclinationDeg: ex.inc,
+          eccentricity: ex.ecc,
+          argumentPerihelionDeg: ex.argP,
+          longitudeAscendingNodeDeg: ex.ascN,
+        };
+      }
+      nodes.push(extraNode);
     }
 
     return ensureIncluded(nodes, focusedArticle, tier);
@@ -960,7 +1141,7 @@ export function buildNodesForTier(
         })
       );
     }
-    return ensureIncluded(nodes, focusedArticle, tier);
+    return ensureIncluded(deconflictCoLocatedNodes(nodes), focusedArticle, tier);
   }
 
   if (tierId === 'miestne-hviezdy') {
@@ -1020,7 +1201,7 @@ export function buildNodesForTier(
         })
       );
     }
-    return ensureIncluded(nodes, focusedArticle, tier);
+    return ensureIncluded(deconflictCoLocatedNodes(nodes), focusedArticle, tier);
   }
 
   if (tierId === 'mliecna-cesta') {
@@ -1040,7 +1221,7 @@ export function buildNodesForTier(
     if (mw) {
       nodes.push(
         articleToNode3D(mw, tierId, 2.2, 2.2, 1, 180000, {
-          overridePos: [0, 2.4, 0],
+          overridePos: [0, 2.8, 0],
           visualRadius: 0.65,
           visualizationKind: 'schematic_illustration',
         })
@@ -1048,8 +1229,8 @@ export function buildNodesForTier(
     }
     if (sun) {
       nodes.push(
-        articleToNode3D(sun, tierId, 11.5, 11.5, 1, 180000, {
-          overridePos: [11.5, 0.15, 2.2],
+        articleToNode3D(sun, tierId, MILKY_WAY_SOLAR_OFFSET_UNITS, MILKY_WAY_SOLAR_OFFSET_UNITS, 1, 180000, {
+          overridePos: [-MILKY_WAY_SOLAR_OFFSET_UNITS, 0.08, 0],
           visualRadius: 0.5,
           visualizationKind: 'measured_data',
         })
@@ -1086,11 +1267,7 @@ export function buildNodesForTier(
       }
     }
     for (const a of milkySet.values()) {
-      const base = equatorialToCartesian(
-        a.raHours,
-        a.decDeg * 0.28,
-        mapLogRadius(a.distanceLySort, 1500, 180000, 5.2, 27)
-      );
+      const base = galacticToGalactocentric3D(a.raHours, a.decDeg, a.distanceLySort);
       nodes.push(
         articleToNode3D(a, tierId, 5.2, 27, 1500, 180000, {
           overridePos: base,
@@ -1103,7 +1280,7 @@ export function buildNodesForTier(
         })
       );
     }
-    return ensureIncluded(nodes, focusedArticle, tier);
+    return ensureIncluded(deconflictCoLocatedNodes(nodes), focusedArticle, tier);
   }
 
   if (tierId === 'miestna-skupina') {
@@ -1115,7 +1292,7 @@ export function buildNodesForTier(
     if (mw) {
       nodes.push(
         articleToNode3D(mw, tierId, 0, 0, 1, 1, {
-          overridePos: [-6.5, -0.4, 2.2],
+          overridePos: [0, 0, 0],
           visualRadius: 1.05,
           isPrimaryAnchor: true,
           visualizationKind: 'schematic_illustration',
@@ -1123,33 +1300,54 @@ export function buildNodesForTier(
       );
     }
     if (m31) {
+      const posM31 = equatorialToCartesian(
+        m31.raHours,
+        m31.decDeg,
+        mapLogRadius(m31.distanceLySort, 100000, 12000000, 5.5, 27)
+      );
       nodes.push(
-        articleToNode3D(m31, tierId, 10, 10, 1, 1, {
-          overridePos: [7.8, 2.4, -3.5],
+        articleToNode3D(m31, tierId, 5.5, 27, 100000, 12000000, {
+          overridePos: posM31,
           visualRadius: 1.2,
           visualizationKind: 'measured_data',
         })
       );
     }
     if (m33) {
+      const posM33 = equatorialToCartesian(
+        m33.raHours,
+        m33.decDeg,
+        mapLogRadius(m33.distanceLySort, 100000, 12000000, 5.5, 27)
+      );
       nodes.push(
-        articleToNode3D(m33, tierId, 12, 12, 1, 1, {
-          overridePos: [10.4, 1.2, -5.8],
+        articleToNode3D(m33, tierId, 5.5, 27, 100000, 12000000, {
+          overridePos: posM33,
           visualRadius: 0.72,
           visualizationKind: 'measured_data',
         })
       );
     }
     if (m82) {
+      const posM82 = equatorialToCartesian(
+        m82.raHours,
+        m82.decDeg,
+        mapLogRadius(m82.distanceLySort, 100000, 12000000, 5.5, 27)
+      );
       nodes.push(
-        articleToNode3D(m82, tierId, 20, 20, 1, 1, {
-          overridePos: [-12.2, 7.6, -10.8],
+        articleToNode3D(m82, tierId, 5.5, 27, 100000, 12000000, {
+          overridePos: posM82,
           visualRadius: 0.82,
           visualizationKind: 'measured_data',
         })
       );
     }
     // Curated Orion Universe showcase node for Large Magellanic Cloud (keeps ENCYCLOPEDIA_ARTICLES exact at 2,000)
+    const lmcPos = equatorialToCartesian(
+      5.3928,
+      -69.7561,
+      mapLogRadius(163000, 100000, 12000000, 5.5, 27)
+    );
+    const lmcRef = getAstronomicalReferenceRecord('lmc-large-magellanic-cloud');
     nodes.push({
       id: 'lmc-large-magellanic-cloud',
       nameSk: 'Veľké Magellanovo mračno (LMC)',
@@ -1158,26 +1356,34 @@ export function buildNodesForTier(
       category: 'galaxie',
       tierId,
       modelArchetype: 'galaxy_irregular',
-      position: [-4.8, -3.4, 4.9],
+      position: lmcPos,
       visualRadius: 0.78,
       colorHex: '#93c5fd',
       accentHex: '#fb7185',
       luminosityScale: 1.15,
       distanceLySort: 163000,
       distanceLabelSk: '163 000 ly',
-      raHours: 5.39,
-      decDeg: -69.76,
+      raHours: 5.3928,
+      decDeg: -69.7561,
       raFormatted: '05h 23m 34s',
       decFormatted: '−69° 45′ 22″',
       apparentMag: 0.9,
       isSchematicStructure: false,
       visualizationKind: 'measured_data',
       visualizationCreditSk: 'Vedecká 3D rekonštrukcia podľa ESA Gaia / ESO parametrov (LMC)',
+      referenceRecord: lmcRef,
+      sceneDistanceUnits: Math.hypot(...lmcPos),
+      isScaleCompressed: true,
     });
     if (smc) {
+      const posSmc = equatorialToCartesian(
+        smc.raHours,
+        smc.decDeg,
+        mapLogRadius(smc.distanceLySort, 100000, 12000000, 5.5, 27)
+      );
       nodes.push(
-        articleToNode3D(smc, tierId, 4.5, 4.5, 1, 1, {
-          overridePos: [-8.6, -4.1, 3.6],
+        articleToNode3D(smc, tierId, 5.5, 27, 100000, 12000000, {
+          overridePos: posSmc,
           visualRadius: 0.62,
           visualizationKind: 'measured_data',
         })
@@ -1203,7 +1409,7 @@ export function buildNodesForTier(
         })
       );
     }
-    return ensureIncluded(nodes, focusedArticle, tier);
+    return ensureIncluded(deconflictCoLocatedNodes(nodes), focusedArticle, tier);
   }
 
   if (tierId === 'kopy-galaxii') {
@@ -1247,7 +1453,7 @@ export function buildNodesForTier(
         })
       );
     }
-    return ensureIncluded(nodes, focusedArticle, tier);
+    return ensureIncluded(deconflictCoLocatedNodes(nodes), focusedArticle, tier);
   }
 
   if (tierId === 'velkorozmerna-struktura') {
@@ -1265,7 +1471,7 @@ export function buildNodesForTier(
         })
       );
     }
-    return ensureIncluded(nodes, focusedArticle, tier);
+    return ensureIncluded(deconflictCoLocatedNodes(nodes), focusedArticle, tier);
   }
 
   // pozorovatelny-vesmir
@@ -1295,7 +1501,7 @@ export function buildNodesForTier(
       })
     );
   }
-  return ensureIncluded(nodes, focusedArticle, tier);
+  return ensureIncluded(deconflictCoLocatedNodes(nodes), focusedArticle, tier);
 }
 
 export interface UniverseSearchHit {

@@ -527,11 +527,19 @@ export function OrionUniverseCanvas({
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('keyup', onKeyUp);
 
+    let lastInteractionMs = performance.now();
+    let softwareIdleTimerId = 0;
+
+    const markInteraction = () => {
+      lastInteractionMs = performance.now();
+    };
     const stopAutoFly = () => {
       sceneStateRef.current.flyTargetPos = undefined;
       sceneStateRef.current.flyTargetLook = undefined;
+      markInteraction();
     };
     controls.addEventListener('start', stopAutoFly);
+    controls.addEventListener('change', markInteraction);
 
     // Raycaster Selection (handles both individual LOD pickTargets and batched InstancedMesh stars)
     const raycaster = new THREE.Raycaster();
@@ -606,6 +614,8 @@ export function OrionUniverseCanvas({
     let rafId = 0;
     let frameCounter = 0;
     let lastFrameTime = performance.now();
+    let lastLabelSig = '';
+    let lastTelemetryDist = -1;
     const shaderStartTime = lastFrameTime;
 
     const onVisibilityChange = () => {
@@ -647,6 +657,15 @@ export function OrionUniverseCanvas({
       _projScreenMatrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       _frustum.setFromProjectionMatrix(_projScreenMatrix);
 
+      const candidates: Array<{
+        node: UniverseNode3D;
+        isSelected: boolean;
+        priority: number;
+        sx: number;
+        sy: number;
+      }> = [];
+      const camDistFromOrigin = camera.position.length();
+
       for (const lod of sceneStateRef.current.lodObjects) {
         if (!lod.visible) continue;
         const nodeId = lod.userData?.nodeId as string | undefined;
@@ -654,6 +673,22 @@ export function OrionUniverseCanvas({
         if (!node) continue;
 
         const isSelected = node.id === curSelected;
+        const isCompanionSatellite =
+          node.tierId === 'slnecna-sustava' &&
+          (node.id.startsWith('moon-') || node.id === 'jwst' || node.id === 'voyager-1');
+
+        // Hide crowded moons/spacecraft labels in Solar System overview unless zoomed in or selected
+        if (
+          isCompanionSatellite &&
+          !isSelected &&
+          camDistFromOrigin > 18 &&
+          !curSelected?.startsWith('saturn') &&
+          !curSelected?.startsWith('jupiter') &&
+          !curSelected?.startsWith('mars')
+        ) {
+          continue;
+        }
+
         const shouldLabel =
           isSelected ||
           node.isPrimaryAnchor ||
@@ -662,9 +697,9 @@ export function OrionUniverseCanvas({
           node.tierId === 'mesiac' ||
           node.tierId === 'okolie-slnka' ||
           node.tierId === 'miestna-skupina' ||
-          nextLabels.length < 18;
+          candidates.length < 22;
 
-        if (!shouldLabel || nextLabels.length >= 26) continue;
+        if (!shouldLabel) continue;
 
         lod.getWorldPosition(_tempVec);
         if (!_frustum.containsPoint(_tempVec)) continue;
@@ -676,18 +711,49 @@ export function OrionUniverseCanvas({
         const sy = (-_tempVec.y * 0.5 + 0.5) * domH;
         if (sx < 24 || sx > domW - 24 || sy < 24 || sy > domH - 24) continue;
 
+        const priority = isSelected
+          ? 0
+          : node.isPrimaryAnchor
+            ? 1
+            : !isCompanionSatellite
+              ? 2
+              : 3;
+        candidates.push({ node, isSelected, priority, sx, sy });
+      }
+
+      candidates.sort((a, b) => a.priority - b.priority);
+
+      const placedBoxes: Array<{ cx: number; cy: number; halfW: number; halfH: number }> = [];
+      for (const c of candidates) {
+        if (nextLabels.length >= 22) break;
+        const halfW = Math.min(115, Math.max(36, c.node.nameSk.length * 3.8 + 18));
+        const halfH = 15;
+        const collides =
+          !c.isSelected &&
+          placedBoxes.some(
+            (b) => Math.abs(c.sx - b.cx) < halfW + b.halfW + 6 && Math.abs(c.sy - b.cy) < halfH + b.halfH + 4
+          );
+        if (collides) continue;
+
+        placedBoxes.push({ cx: c.sx, cy: c.sy, halfW, halfH });
         nextLabels.push({
-          id: node.id,
-          nameSk: node.nameSk,
-          x: Math.round(sx),
-          y: Math.round(sy),
-          isSelected,
-          isAnchor: Boolean(node.isPrimaryAnchor),
-          colorHex: node.colorHex,
+          id: c.node.id,
+          nameSk: c.node.nameSk,
+          x: Math.round(c.sx),
+          y: Math.round(c.sy),
+          isSelected: c.isSelected,
+          isAnchor: Boolean(c.node.isPrimaryAnchor),
+          colorHex: c.node.colorHex,
         });
       }
 
-      setLabels(nextLabels);
+      const sig = nextLabels
+        .map((l) => `${l.id}:${l.x >> 1}:${l.y >> 1}:${l.isSelected ? 1 : 0}`)
+        .join('|');
+      if (sig !== lastLabelSig) {
+        lastLabelSig = sig;
+        setLabels(nextLabels);
+      }
     };
 
     const scheduleNextFrame = () => {
@@ -914,10 +980,12 @@ export function OrionUniverseCanvas({
         updateProjectedLabels();
       }
       if (frameCounter % 18 === 0) {
-        if (onTelemetryRef.current) {
-          onTelemetryRef.current(camera.position.distanceTo(controls.target));
+        const camDist = camera.position.distanceTo(controls.target);
+        if (onTelemetryRef.current && Math.abs(camDist - lastTelemetryDist) > 0.02) {
+          lastTelemetryDist = camDist;
+          onTelemetryRef.current(camDist);
         }
-        if (onPerfTelemetryRef.current) {
+        if (onPerfTelemetryRef.current && (!isSoftwareGl || frameCounter % 36 === 18)) {
           const { fps, frameTimeMs } = perfMonitor.getAverageFps();
           onPerfTelemetryRef.current({
             fps,
@@ -943,7 +1011,25 @@ export function OrionUniverseCanvas({
       }
 
       if (isSoftwareGl) {
-        afterSoftwareGlDraw(glContext, scheduleNextFrame, () => disposed);
+        const isActivelyAnimating = Boolean(
+          st.flyTargetPos ||
+            st.flyTargetLook ||
+            pressedKeys.size > 0 ||
+            nowMs - lastInteractionMs < 600
+        );
+        afterSoftwareGlDraw(
+          glContext,
+          () => {
+            if (disposed) return;
+            if (isActivelyAnimating) {
+              scheduleNextFrame();
+            } else {
+              window.clearTimeout(softwareIdleTimerId);
+              softwareIdleTimerId = window.setTimeout(scheduleNextFrame, 320);
+            }
+          },
+          () => disposed
+        );
       } else {
         scheduleNextFrame();
       }
@@ -955,6 +1041,7 @@ export function OrionUniverseCanvas({
       disposed = true;
       sceneStateRef.current.isSceneDisposed = true;
       window.clearTimeout(rafId);
+      window.clearTimeout(softwareIdleTimerId);
       cancelAnimationFrame(rafId);
       cancelAnimationFrame(resizeRafId);
       document.removeEventListener('visibilitychange', onVisibilityChange);
@@ -963,6 +1050,7 @@ export function OrionUniverseCanvas({
       intersectionObs.disconnect();
       resizeObserver.disconnect();
       controls.removeEventListener('start', stopAutoFly);
+      controls.removeEventListener('change', markInteraction);
       controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       renderer.domElement.removeEventListener('pointerup', onPointerUp);
@@ -1221,20 +1309,35 @@ export function OrionUniverseCanvas({
 
     if (tierId === 'slnecna-sustava') {
       for (const n of currentNodes) {
-        if (!n.planetMeta) continue;
+        const orb = n.orbitMeta ?? (n.planetMeta ? {
+          orbitRadius3D: n.planetMeta.orbitRadius3D,
+          inclinationDeg: n.planetMeta.inclinationDeg,
+          eccentricity: n.planetMeta.eccentricity,
+          argumentPerihelionDeg: n.planetMeta.argumentPerihelionDeg,
+          longitudeAscendingNodeDeg: n.planetMeta.longitudeAscendingNodeDeg,
+        } : undefined);
+        if (!orb) continue;
         const pts: THREE.Vector3[] = [];
-        for (let i = 0; i <= 96; i++) {
-          const a = (i / 96) * Math.PI * 2;
-          const p = computeOrbitPoint3D(n.planetMeta.orbitRadius3D, a, n.planetMeta.inclinationDeg);
+        for (let i = 0; i <= 128; i++) {
+          const a = (i / 128) * Math.PI * 2;
+          const p = computeOrbitPoint3D(
+            orb.orbitRadius3D,
+            a,
+            orb.inclinationDeg,
+            orb.eccentricity,
+            orb.argumentPerihelionDeg,
+            orb.longitudeAscendingNodeDeg
+          );
           pts.push(new THREE.Vector3(p.x, p.y, p.z));
         }
+        const isDwarfOrComet = !n.planetMeta;
         const oGeo = track(st.geometriesToDispose, new THREE.BufferGeometry().setFromPoints(pts));
         const oMat = track(
           st.materialsToDispose,
           new THREE.LineBasicMaterial({
-            color: n.id === selectedNodeId ? 0xf59e0b : 0x334155,
+            color: n.id === selectedNodeId ? 0xf59e0b : isDwarfOrComet ? 0x1e3a5f : 0x334155,
             transparent: true,
-            opacity: n.id === selectedNodeId ? 0.9 : 0.45,
+            opacity: n.id === selectedNodeId ? 0.9 : isDwarfOrComet ? 0.34 : 0.45,
           })
         );
         st.orbitsGroup.add(new THREE.LineLoop(oGeo, oMat));

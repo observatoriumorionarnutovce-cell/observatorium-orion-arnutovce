@@ -26,6 +26,7 @@ import {
 import { OrionUniverseObjectPanel } from '../components/universe/OrionUniverseObjectPanel';
 import { OpenSpaceConnectionDrawer } from '../components/universe/OpenSpaceConnectionDrawer';
 import { OrionModelCatalogDrawer } from '../components/universe/OrionModelCatalogDrawer';
+import { OrionAdminAuditDrawer } from '../components/universe/OrionAdminAuditDrawer';
 import {
   AstronomicalModelSpec,
   ScientificModelLoadProgress,
@@ -108,6 +109,7 @@ export function OrionUniversePage({
   const [creditsModalOpen, setCreditsModalOpen] = useState(false);
   const [graphicsModalOpen, setGraphicsModalOpen] = useState(false);
   const [modelCatalogOpen, setModelCatalogOpen] = useState(false);
+  const [auditDrawerOpen, setAuditDrawerOpen] = useState(false);
   const [modelLoadStates, setModelLoadStates] = useState<
     Record<string, ScientificModelLoadProgress>
   >({});
@@ -156,8 +158,8 @@ export function OrionUniversePage({
   useEffect(() => {
     if (!isPlaying || timeSpeedDaysPerSec === 0) return;
     const id = window.setInterval(() => {
-      setSimTimeMs((prev) => prev + timeSpeedDaysPerSec * 86_400_000 * 0.25);
-    }, 250);
+      setSimTimeMs((prev) => prev + timeSpeedDaysPerSec * 86_400_000 * 0.65);
+    }, 650);
     return () => window.clearInterval(id);
   }, [isPlaying, timeSpeedDaysPerSec]);
 
@@ -455,6 +457,19 @@ export function OrionUniversePage({
 
           <button
             type="button"
+            onClick={() => setAuditDrawerOpen(true)}
+            title="Administrátorský diagnostický panel – automatický astronomický audit"
+            aria-label="Otvoriť diagnostický audit astronomickej presnosti"
+            className="h-9 px-2.5 rounded-lg bg-[#49E6DA]/12 hover:bg-[#49E6DA]/22 border border-[#49E6DA]/50 text-xs font-mono text-[#49E6DA] hover:text-[#F4F6FC] inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              fact_check
+            </span>
+            <span className="hidden md:inline">Audit dát</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setCreditsModalOpen(true)}
             title="Zdroje dát a OpenSpace MIT licencia"
             aria-label="Zobraziť zdroje vedeckých dát a licencie"
@@ -630,6 +645,11 @@ export function OrionUniversePage({
                       </div>
                       <div className="text-sm font-semibold text-[#F4F6FC] mt-0.5">
                         {activeTier.nameSk}
+                      </div>
+                      <div className="text-[10px] font-mono text-[#8995AA] mt-0.5">
+                        {tierId === 'zem' || tierId === 'mesiac'
+                          ? 'Vizuálny 3D polomer upravený · reálne dáta v detaile'
+                          : 'Komprimovaná navigačná mierka 3D · vedecké AU/ly v detaile'}
                       </div>
                       {cameraMode === 'free-flight' && (
                         <div className="text-[10px] font-mono text-[#E6D49A] mt-0.5">
@@ -840,6 +860,28 @@ export function OrionUniversePage({
         activeObjectId={selectedNode?.id}
         onClose={() => setModelCatalogOpen(false)}
         onSelectModel={focusScientificModel}
+      />
+
+      {/* Phase 6 Admin Diagnostic & Automated Astronomical Audit Panel */}
+      <OrionAdminAuditDrawer
+        open={auditDrawerOpen}
+        simTimeMs={simQuantizedMs}
+        onClose={() => setAuditDrawerOpen(false)}
+        onSelectTier={(nextTier) => selectTier(nextTier)}
+        onFocusObjectId={(objId, targetTier) => {
+          const sci = getScientificModelSpec(objId);
+          if (sci) {
+            focusScientificModel(sci);
+            return;
+          }
+          if (getEncyclopediaArticleById(objId)) {
+            focusArticleInAtlas(objId);
+            return;
+          }
+          if (targetTier) {
+            selectTier(targetTier, objId);
+          }
+        }}
       />
 
       {/* Graphics Quality & Live Performance Telemetry Modal */}

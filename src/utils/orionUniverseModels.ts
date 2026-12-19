@@ -444,22 +444,38 @@ export function buildRealisticNodeModel(
     );
 
     const highGroup = new THREE.Group();
+    const tiltGroup = new THREE.Group();
+    highGroup.add(tiltGroup);
+
     const highGeo = trackGeo(
       texKind === 'phobos' || texKind === 'deimos'
         ? buildIrregularMoonGeometry(r, Math.max(18, segsHigh - 8), texKind)
         : new THREE.SphereGeometry(r, segsHigh, Math.max(12, Math.floor(segsHigh * 0.68)))
     );
 
-    const tiltRad =
-      texKind === 'uranus'
-        ? (97.77 * Math.PI) / 180
+    const rawTiltDeg =
+      node.planetMeta?.axialTiltDeg ??
+      (texKind === 'earth'
+        ? 23.4393
+        : texKind === 'mars'
+        ? 25.19
+        : texKind === 'jupiter'
+        ? 3.13
+        : texKind === 'saturn'
+        ? 26.73
+        : texKind === 'uranus'
+        ? 97.77
         : texKind === 'neptune'
-        ? (28.32 * Math.PI) / 180
-        : ((node.planetMeta?.axialTiltDeg ?? 26.7) * Math.PI) / 180;
-    const ringRotX = Math.PI / 2 - tiltRad * 0.55;
+        ? 28.32
+        : texKind === 'venus'
+        ? 177.36
+        : 0);
+    const tiltRad = (rawTiltDeg * Math.PI) / 180;
+    tiltGroup.rotation.z = -tiltRad;
+    const ringRotX = Math.PI / 2;
     if (texKind === 'saturn') {
-      saturnRingNormal = new THREE.Vector3(0, 0, 1)
-        .applyEuler(new THREE.Euler(ringRotX, 0, 0))
+      saturnRingNormal = new THREE.Vector3(0, 1, 0)
+        .applyEuler(new THREE.Euler(0, 0, -tiltRad))
         .normalize();
     }
 
@@ -588,12 +604,14 @@ export function buildRealisticNodeModel(
     planetMesh.receiveShadow = quality.enableShadows;
     planetMesh.userData = {
       nodeId: node.id,
-      spinSpeed: texKind === 'jupiter' || texKind === 'saturn' ? 0.0024 : 0.001,
+      spinSpeed:
+        texKind === 'venus'
+          ? -0.0004
+          : texKind === 'jupiter' || texKind === 'saturn'
+          ? 0.0024
+          : 0.001,
     };
-    if (node.planetMeta?.axialTiltDeg) {
-      planetMesh.rotation.z = ((node.planetMeta.axialTiltDeg * Math.PI) / 180) * 0.35;
-    }
-    highGroup.add(planetMesh);
+    tiltGroup.add(planetMesh);
 
     // Earth terminator-reactive moving cloud layer
     if (texKind === 'earth' && quality.enableCloudLayer && bundle.cloudsMap) {
@@ -612,7 +630,7 @@ export function buildRealisticNodeModel(
       trackMat(cloudsMat);
       const clouds = new THREE.Mesh(cGeo, cloudsMat);
       clouds.userData = { spinSpeed: 0.00145 };
-      highGroup.add(clouds);
+      tiltGroup.add(clouds);
     }
 
     // Venus super-rotating upper sulfur cloud haze layer
@@ -631,7 +649,7 @@ export function buildRealisticNodeModel(
       );
       const vClouds = new THREE.Mesh(vCloudGeo, vCloudMat);
       vClouds.userData = { spinSpeed: -0.0022 };
-      highGroup.add(vClouds);
+      tiltGroup.add(vClouds);
     }
 
     // Dual Rayleigh + Mie directional atmospheric scattering shell
@@ -728,10 +746,10 @@ export function buildRealisticNodeModel(
 
       const ringMesh = new THREE.Mesh(ringGeo, ringMat);
       ringMesh.rotation.x = ringRotX;
-      highGroup.add(ringMesh);
+      tiltGroup.add(ringMesh);
     }
 
-    // LOD 1 (Mid Distance — retains lightweight ring silhouette for Saturn/Uranus/Neptune)
+    // LOD 1 (Mid Distance — retains tilted equatorial ring silhouette for Saturn/Uranus/Neptune)
     midMat = trackMat(
       new THREE.MeshStandardMaterial({
         map: bundle.colorMap,
@@ -744,6 +762,7 @@ export function buildRealisticNodeModel(
     let midLevelObj: THREE.Object3D = midMesh;
     if (bundle.ringMap && (texKind === 'saturn' || texKind === 'uranus' || texKind === 'neptune')) {
       const midGroup = new THREE.Group();
+      midGroup.rotation.z = -tiltRad;
       midGroup.add(midMesh);
       const innerR =
         texKind === 'saturn' ? r * 1.32 : texKind === 'uranus' ? r * 1.48 : r * 1.56;
