@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { IMAGES, WeatherState } from '../data/observatoryData';
+import { WeatherState } from '../data/observatoryData';
 import {
   MainPageId,
   NavigateFn,
@@ -10,6 +10,7 @@ import {
 } from '../types/navigation';
 import { searchNavigationTargets } from '../utils/navigationCatalog';
 import { OPTIC_EASE } from './MotionPrimitives';
+import { OrionBrandLogo } from './OrionBrandLogo';
 
 interface HeaderProps {
   currentPage: MainPageId;
@@ -141,11 +142,6 @@ const HEADER_NAV_CATEGORIES: HeaderTopCategory[] = [
         options: { skySection: 'suhvezdia' },
       },
     ],
-  },
-  {
-    id: 'cat-universe',
-    label: 'Orion Universe',
-    page: 'orion-universe',
   },
   {
     id: 'cat-encyklopedia',
@@ -534,16 +530,15 @@ export function Header({
           type="button"
           whileTap={{ scale: 0.98 }}
           onClick={() => handleNav('domov')}
-          className="flex items-center gap-2 sm:gap-2.5 text-left group shrink-0 cursor-pointer rounded-lg py-1 min-h-[40px]"
+          aria-label="Observatórium Orion Arnutovce – Domov"
+          className="flex items-center text-left group shrink-0 cursor-pointer rounded-lg py-1 min-h-[40px]"
         >
-          <img
-            src={IMAGES.brandLogo}
-            alt="Logo Observatórium Orion Arnutovce"
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg object-cover border border-primary/45 shadow-sm shrink-0 group-hover:scale-105 transition-transform duration-200"
+          <OrionBrandLogo
+            variant="horizontal"
+            tone="auto"
+            size="sm"
+            className="transition-transform duration-200 group-hover:scale-[1.02]"
           />
-          <span className="font-headline-sm text-[13.5px] sm:text-[15px] text-on-surface group-hover:text-primary transition-colors whitespace-nowrap truncate max-w-[165px] sm:max-w-none tracking-tight">
-            Observatórium Orion
-          </span>
         </motion.button>
 
         {/* SPŠT-Inspired Desktop Multi-Level Dropdown Navigation */}

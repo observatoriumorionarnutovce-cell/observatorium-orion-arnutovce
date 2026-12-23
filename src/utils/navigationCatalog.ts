@@ -84,22 +84,13 @@ export const NAV_PAGE_CATALOG: NavPageEntry[] = [
   },
   {
     id: 'orion-universe',
-    label: 'Orion Universe',
+    label: 'Orion Universe (Administrácia)',
     shortLabel: 'Orion Universe',
     description:
-      'Interaktívny 3D vesmírny atlas od Zeme po pozorovateľný vesmír a prepojenie s OpenSpace',
+      'Sekcia je verejne deaktivovaná a presunutá výlučne do redakčnej administrácie',
     icon: 'public',
     group: 'tools',
-    keywords: [
-      'orion universe',
-      'openspace',
-      '3d atlas',
-      'vesmir',
-      'mliecna cesta',
-      'kopy galaxii',
-      'kozmicka siet',
-      'slnecna sustava',
-    ],
+    keywords: [],
   },
   {
     id: 'encyklopedia',
@@ -318,7 +309,7 @@ const OBSERVING_SUBSECTION_LABELS: Record<
 };
 
 export const ALL_NAV_SEARCH_TARGETS: NavSearchTarget[] = [
-  ...NAV_PAGE_CATALOG.map<NavSearchTarget>((p) => ({
+  ...NAV_PAGE_CATALOG.filter((p) => p.id !== 'orion-universe').map<NavSearchTarget>((p) => ({
     id: `page:${p.id}`,
     label: p.label,
     breadcrumbLabel: p.shortLabel,
@@ -445,17 +436,6 @@ export const ALL_NAV_SEARCH_TARGETS: NavSearchTarget[] = [
     keywords: ['objekt dna', 'objekt dňa', 'ciel dna', 'cieľ dňa', 'dnesny objekt', 'denny ciel', 'apod'],
   },
   {
-    id: 'univ:library',
-    label: 'Knižnica 3D modelov (glTF / GLB štúdio)',
-    breadcrumbLabel: 'Orion Universe · Knižnica 3D modelov',
-    description: 'Samostatný katalóg, generátor a správca astronomických 3D modelov vo všetkých 13 kategóriách',
-    icon: 'deployed_code',
-    kind: 'subsection',
-    page: 'orion-universe',
-    options: { universeView: 'library' },
-    keywords: ['kniznica', '3d modely', 'glb', 'gltf', 'generator', 'studio', 'orion universe'],
-  },
-  {
     id: 'action:toggle-theme',
     label: 'Prepnúť farebný režim (tmavý / svetlý)',
     breadcrumbLabel: 'Vzhľad · Téma stránky',
@@ -469,8 +449,6 @@ export const ALL_NAV_SEARCH_TARGETS: NavSearchTarget[] = [
 
 const CURATED_DEFAULT_IDS = [
   'page:aktualne-na-oblohe',
-  'page:orion-universe',
-  'univ:library',
   'sky:objekt-dna',
   'sky:mapa-oblohy',
   'sky:pozorovacie-podmienky',

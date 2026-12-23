@@ -1,5 +1,5 @@
 import { apiUrl } from '../../utils/apiBase';
-import { ChangeEvent, FormEvent, useMemo, useState, useEffect } from 'react';
+import { lazy, Suspense, ChangeEvent, FormEvent, useMemo, useState, useEffect } from 'react';
 import { IMAGES } from '../../data/observatoryData';
 import {
   EditorialStatus,
@@ -11,6 +11,7 @@ import {
   MagazineUserSession,
   VerificationLevel,
 } from '../../types/magazine';
+import { NavigateFn } from '../../types/navigation';
 import {
   buildArticleSeoMeta,
   formatDateSk,
@@ -26,6 +27,11 @@ import {
 import { DsoLibraryAdminSection } from './DsoLibraryAdminSection';
 import { DsoVisibilityAdminSection } from './DsoVisibilityAdminSection';
 import { EncyclopediaQualityAdminSection } from './EncyclopediaQualityAdminSection';
+import { OrionBrandLogo } from '../OrionBrandLogo';
+
+const OrionUniversePage = lazy(() =>
+  import('../../pages/OrionUniversePage').then((m) => ({ default: m.OrionUniversePage }))
+);
 
 export interface AdminMutationOutcome {
   ok: boolean;
@@ -56,6 +62,7 @@ interface MagazineAdminPanelProps {
   onSignOutAdmin?: () => void;
   onOpenArticle: (slug: string) => void;
   onOpenEncyclopediaObject?: (articleId: string) => void;
+  onNavigate?: NavigateFn;
   onBackHome: () => void;
 }
 
@@ -96,6 +103,7 @@ export function MagazineAdminPanel({
   onSignOutAdmin,
   onOpenArticle,
   onOpenEncyclopediaObject,
+  onNavigate,
   onBackHome,
 }: MagazineAdminPanelProps) {
   // Server-side authentication check state
@@ -124,6 +132,7 @@ export function MagazineAdminPanel({
     | 'dso-visibility'
     | 'dso-library'
     | 'encyclopedia-quality'
+    | 'orion-universe'
   >('overview');
 
   // Security / Key Change state
@@ -768,15 +777,12 @@ export function MagazineAdminPanel({
               <span>Späť</span>
             </button>
 
-            <div className="w-16 h-16 rounded-2xl bg-surface-container border border-celestial-gold/40 flex items-center justify-center shadow-lg mb-1">
-              <span className="material-symbols-outlined text-celestial-gold text-3xl" aria-hidden="true">
-                admin_panel_settings
-              </span>
-            </div>
-
-            <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-celestial-gold">
-              Observatórium Orion · Arnutovce
-            </span>
+            <OrionBrandLogo
+              variant="vertical"
+              tone="light-on-dark"
+              size="md"
+              className="mt-3 mb-1"
+            />
             <h1 className="font-display-md text-2xl sm:text-3xl text-white">
               Administrácia magazínu
             </h1>
@@ -858,12 +864,17 @@ export function MagazineAdminPanel({
             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
             <span>Späť na Astronomický magazín</span>
           </button>
-          <span className="text-xs font-mono uppercase tracking-[0.16em] text-celestial-gold">
-            Zabezpečená redakčná administrácia · Observatórium Orion
-          </span>
-          <h1 className="font-display-md text-3xl sm:text-4xl text-on-surface mt-1">
-            Administrácia magazínu
-          </h1>
+          <div className="flex items-center gap-3.5 mt-1">
+            <OrionBrandLogo variant="symbol" tone="auto" size="md" />
+            <div>
+              <span className="text-xs font-mono uppercase tracking-[0.16em] text-celestial-gold block">
+                Zabezpečená redakčná administrácia · Observatórium Orion
+              </span>
+              <h1 className="font-display-md text-3xl sm:text-4xl text-on-surface mt-0.5">
+                Administrácia magazínu
+              </h1>
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -950,6 +961,7 @@ export function MagazineAdminPanel({
           { id: 'dso-visibility', label: '15. Správa DSO fotografií', icon: 'visibility' },
           { id: 'dso-library', label: '16. Knižnica DSO (TOP 150)', icon: 'photo_library' },
           { id: 'encyclopedia-quality', label: '17. Kvalita encyklopédie', icon: 'fact_check' },
+          { id: 'orion-universe', label: '18. Orion Universe (3D)', icon: 'public' },
         ].map((tab) => {
           const active = activeAdminTab === tab.id;
           return (
@@ -2136,6 +2148,43 @@ export function MagazineAdminPanel({
         <EncyclopediaQualityAdminSection
           onOpenEncyclopediaObject={onOpenEncyclopediaObject}
         />
+      )}
+
+      {/* SECTION 18: ORION UNIVERSE (ADMIN-ONLY 3D ATLAS & MODEL LIBRARY) */}
+      {activeAdminTab === 'orion-universe' && (
+        <div className="flex flex-col gap-4">
+          <div className="rounded-2xl bg-surface-container-low border border-outline-variant/45 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span className="text-[11px] font-mono uppercase tracking-[0.16em] text-celestial-gold">
+                18. Orion Universe · Interný 3D modul (Verejne deaktivované)
+              </span>
+              <h2 className="font-headline-sm text-xl text-on-surface mt-0.5">
+                3D vesmírny atlas &amp; Knižnica astronomických 3D modelov
+              </h2>
+              <p className="text-xs text-on-surface-variant mt-0.5">
+                Všetky funkcie Orion Universe (10 vesmírnych mierok, Knižnica 3D modelov, glTF/GLB štúdio a Audit dát) sú zachované a dostupné výlučne tu v administrácii.
+              </p>
+            </div>
+            <span className="px-3 py-1.5 rounded-xl text-xs font-mono bg-amber-950/50 border border-amber-500/45 text-amber-200 shrink-0">
+              Iba pre administrátora
+            </span>
+          </div>
+
+          <div className="rounded-2xl overflow-hidden border border-outline-variant/50 shadow-2xl">
+            <Suspense
+              fallback={
+                <div className="min-h-[480px] bg-[#060913] flex items-center justify-center text-xs font-mono text-slate-300">
+                  Načítavam interný 3D vesmírny atlas Orion Universe…
+                </div>
+              }
+            >
+              <OrionUniversePage
+                embeddedInAdmin={true}
+                onNavigate={onNavigate || (() => onBackHome())}
+              />
+            </Suspense>
+          </div>
+        </div>
       )}
 
       {/* ARTICLE PREVIEW MODAL */}

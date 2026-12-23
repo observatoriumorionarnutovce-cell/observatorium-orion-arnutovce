@@ -237,6 +237,10 @@ export function parseAppLocation(
 
   const first = segments[0].toLowerCase();
 
+  if (first === 'administracia' || first === 'admin') {
+    return { page: 'magazin', magazineView: 'admin' };
+  }
+
   if (first === 'magazin' || first === 'blog') {
     const sub = (segments[1] || '').toLowerCase();
     const arg = segments[2] ? decodeURIComponent(segments[2].trim()) : undefined;

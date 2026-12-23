@@ -116,9 +116,6 @@ const ONasPage = lazyWithRetry(() =>
 const EncyklopediaPage = lazyWithRetry(() =>
   import('./pages/EncyklopediaPage').then((m) => ({ default: m.EncyklopediaPage }))
 );
-const OrionUniversePage = lazyWithRetry(() =>
-  import('./pages/OrionUniversePage').then((m) => ({ default: m.OrionUniversePage }))
-);
 const KontaktPage = lazyWithRetry(() =>
   import('./pages/KontaktPage').then((m) => ({ default: m.KontaktPage }))
 );
@@ -305,7 +302,8 @@ export function App() {
     const existingJsonLd = document.getElementById('orion-dynamic-jsonld');
     const currentUrl = `${window.location.origin}${window.location.pathname}${window.location.hash || ''}`;
     const defaultOgImage = `${window.location.origin}${import.meta.env.BASE_URL}og-orion.jpg`;
-    const isAdminRoute = currentPage === 'magazin' && magazineView === 'admin';
+    const isAdminRoute =
+      (currentPage === 'magazin' && magazineView === 'admin') || currentPage === 'orion-universe';
     upsertMeta('name', 'robots', isAdminRoute ? 'noindex, nofollow' : 'index, follow');
 
     if (currentPage === 'magazin' && activeMagArticle) {
@@ -738,13 +736,46 @@ export function App() {
                     />
                   )}
                   {currentPage === 'orion-universe' && (
-                    <OrionUniversePage
-                      onNavigate={handleNavigate}
-                      initialScaleTier={universeScale as never}
-                      initialObjectId={universeObjectId}
-                      initialView={universeView}
-                      onSyncRoute={handleSyncUniverseRoute}
-                    />
+                    <section
+                      aria-label="Orion Universe – verejne deaktivované"
+                      className="min-h-[65vh] w-full flex items-center justify-center px-margin py-space-xl"
+                    >
+                      <div className="max-w-xl w-full rounded-3xl bg-surface-container-low border border-outline-variant/50 p-8 text-center flex flex-col items-center gap-4 shadow-2xl">
+                        <div className="w-16 h-16 rounded-2xl bg-surface-container border border-primary/40 flex items-center justify-center">
+                          <span className="material-symbols-outlined text-3xl text-primary" aria-hidden="true">
+                            admin_panel_settings
+                          </span>
+                        </div>
+                        <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-primary">
+                          Verejne deaktivované · Iba v administrácii
+                        </span>
+                        <h1 className="font-display-md text-2xl sm:text-3xl text-on-surface">
+                          Orion Universe je dostupný iba v administrácii
+                        </h1>
+                        <p className="text-sm text-on-surface-variant leading-relaxed">
+                          Sekcia Orion Universe (3D vesmírny atlas aj Knižnica 3D modelov) bola na verejnom webe deaktivovaná a presunutá výlučne do zabezpečenej administrácie observatória.
+                        </p>
+                        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+                          <button
+                            type="button"
+                            onClick={() => handleNavigate('magazin', { magazineView: 'admin' })}
+                            className="px-5 py-2.5 rounded-xl bg-primary text-on-primary text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center gap-2"
+                          >
+                            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+                              lock_open
+                            </span>
+                            <span>Otvoriť administráciu</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleNavigate('domov')}
+                            className="px-5 py-2.5 rounded-xl bg-surface-container border border-outline-variant/50 text-sm text-on-surface hover:border-primary/50 transition-colors cursor-pointer"
+                          >
+                            Späť na Domov
+                          </button>
+                        </div>
+                      </div>
+                    </section>
                   )}
                   {currentPage === 'magazin' && (
                     <MagazinPage

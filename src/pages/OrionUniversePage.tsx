@@ -53,6 +53,7 @@ import {
 
 interface OrionUniversePageProps {
   onNavigate: NavigateFn;
+  embeddedInAdmin?: boolean;
   initialScaleTier?: UniverseScaleTierId;
   initialObjectId?: string;
   initialView?: 'atlas' | 'library';
@@ -75,6 +76,7 @@ const ATLAS_TIME_SPEEDS = [
 
 export function OrionUniversePage({
   onNavigate,
+  embeddedInAdmin = false,
   initialScaleTier,
   initialObjectId,
   initialView = 'atlas',
@@ -385,6 +387,11 @@ export function OrionUniversePage({
               <span className="hidden md:inline text-[10px] font-mono uppercase tracking-wider text-[#49E6DA]">
                 3D vesmírny atlas
               </span>
+              {embeddedInAdmin && (
+                <span className="hidden sm:inline px-2 py-0.5 rounded bg-[#F59E0B]/15 border border-[#F59E0B]/50 text-[10px] font-mono uppercase tracking-wider text-[#FCD34D]">
+                  Admin režim
+                </span>
+              )}
             </div>
           </div>
         </div>
@@ -626,7 +633,11 @@ export function OrionUniversePage({
       )}
 
       {/* Main 3-Column Interactive Spatial Viewport */}
-      <div className="relative flex-1 flex flex-col lg:flex-row lg:h-[calc(100svh-12.5rem)] lg:min-h-[580px] overflow-hidden">
+      <div
+        className={`relative flex-1 flex flex-col lg:flex-row overflow-hidden ${
+          embeddedInAdmin ? 'lg:h-[740px] lg:min-h-[600px]' : 'lg:h-[calc(100svh-12.5rem)] lg:min-h-[580px]'
+        }`}
+      >
         {/* Left Navigation Panel: 10 Cosmological Scales + Layer Toggles */}
         {!hudHidden && leftDrawerOpen && mode === 'web-atlas' && (
           <aside

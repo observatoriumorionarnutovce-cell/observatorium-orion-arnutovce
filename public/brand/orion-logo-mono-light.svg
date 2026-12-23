@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 318" fill="none" role="img" aria-label="Logo Observatórium Orion Arnutovce">
+  <g transform="translate(166 6) scale(1.14)">
+  <g class="orion-dome-structure" fill="none" stroke="#F8FAFC" stroke-width="4.75" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Dome silhouette with upper-right observation slit and clean rounded/mitered transitions -->
+    <path d="M 48 140 L 48 131 C 48 103 69 82 92 78 C 108 90 119 109 122 129 L 138 129 C 137 112 133 97 125 84 C 142 93 152 110 152 131 L 152 140 Z" />
+    <!-- Interior left meridian rib -->
+    <path d="M 92 78 C 76 92 69 114 69 140" />
+    <!-- Double-ring circular drum collar -->
+    <path d="M 48 140 L 152 140 L 152 152.5 L 48 152.5 Z" stroke-linejoin="miter" />
+    <!-- Flared trapezoidal pedestal base -->
+    <path d="M 52 152.5 L 52 162 L 36 177 L 164 177 L 148 162 L 148 152.5" stroke-linejoin="miter" stroke-miterlimit="6" />
+    <!-- Diagonal architectural terrace step ridge inside pedestal -->
+    <path d="M 79 177 L 83 168.5 L 143 152.5" stroke-linejoin="miter" />
+  </g>
+  <g class="orion-constellation">
+    <g stroke="#F8FAFC" stroke-width="2.10" stroke-linecap="round" opacity="0.92">
+      <line x1="120.56" y1="24.13" x2="133.35" y2="30.30" />
+      <line x1="113.69" y1="30.36" x2="118.39" y2="59.13" />
+      <line x1="136.37" y1="41.72" x2="124.89" y2="60.85" />
+      <line x1="118.94" y1="78.94" x2="118.13" y2="86.53" />
+    </g>
+    <path d="M 112.00 9.40 Q 114.44 17.56 122.60 20.00 Q 114.44 22.44 112.00 30.60 Q 109.56 22.44 101.40 20.00 Q 109.56 17.56 112.00 9.40 Z" fill="#F8FAFC" />
+    <path d="M 141.00 25.20 Q 143.02 31.98 149.80 34.00 Q 143.02 36.02 141.00 42.80 Q 138.98 36.02 132.20 34.00 Q 138.98 31.98 141.00 25.20 Z" fill="#F8FAFC" />
+    <path d="M 120.00 59.20 Q 122.25 66.75 129.80 69.00 Q 122.25 71.25 120.00 78.80 Q 117.75 71.25 110.20 69.00 Q 117.75 66.75 120.00 59.20 Z" fill="#F8FAFC" />
+    <path d="M 117.50 87.10 Q 118.85 91.15 122.90 92.50 Q 118.85 93.85 117.50 97.90 Q 116.15 93.85 112.10 92.50 Q 116.15 91.15 117.50 87.10 Z" fill="#F8FAFC" />
+  </g>
+  </g>
+  <text
+    x="280"
+    y="256"
+    text-anchor="middle"
+    fill="#F8FAFC"
+    font-family="'Space Grotesk', 'Noto Sans Display', 'Noto Sans', 'Liberation Sans', system-ui, sans-serif"
+    font-size="38"
+    font-weight="700"
+    letter-spacing="0.03em"
+  >OBSERVATÓRIUM ORION</text>
+  <text
+    x="280"
+    y="293"
+    text-anchor="middle"
+    fill="#F8FAFC"
+    font-family="'Space Grotesk', 'Noto Sans Display', 'Noto Sans', 'Liberation Sans', system-ui, sans-serif"
+    font-size="16.5"
+    font-weight="600"
+    letter-spacing="0.46em"
+  >ARNUTOVCE</text>
+</svg>

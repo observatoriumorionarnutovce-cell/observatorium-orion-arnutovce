@@ -3,7 +3,7 @@ import { MainPageId, ProgramId, SkySubSection } from '../types/navigation';
 import { getActiveCalendarEvents } from '../utils/astronomicalEventsCalendar';
 
 export const IMAGES = {
-  brandLogo: '/src/assets/images/orion_logo_1796327857050.jpg',
+  brandLogo: `${((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || './')}brand/orion-logo-symbol.svg`,
   // Verified NASA / ESA / ESO / JWST authentic astronomical photographs
   heroOrionM42:
     'https://esahubble.org/media/archives/images/screen/heic0601a.jpg',

@@ -132,7 +132,9 @@ function afterSoftwareGlDraw(
   if ('fenceSync' in gl && typeof gl.fenceSync === 'function') {
     const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
     if (!sync) {
-      cb();
+      window.setTimeout(() => {
+        if (!isDisposed()) cb();
+      }, 80);
       return;
     }
     gl.flush();
@@ -146,17 +148,19 @@ function afterSoftwareGlDraw(
       checks++;
       if (status === gl.ALREADY_SIGNALED || status === gl.CONDITION_SATISFIED || checks > 12) {
         gl.deleteSync(sync);
-        cb();
+        window.setTimeout(() => {
+          if (!isDisposed()) cb();
+        }, 80);
       } else {
-        window.setTimeout(poll, 4);
+        window.setTimeout(poll, 5);
       }
     };
-    window.setTimeout(poll, 4);
+    window.setTimeout(poll, 5);
   } else {
     gl.finish();
     window.setTimeout(() => {
       if (!isDisposed()) cb();
-    }, 18);
+    }, 80);
   }
 }
 
@@ -412,7 +416,7 @@ export function OrionUniverseCanvas({
     camera.position.set(...initialTier.cameraDefaultPos);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
+    controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.065;
     controls.enablePan = true;
     controls.screenSpacePanning = true;
@@ -779,6 +783,7 @@ export function OrionUniverseCanvas({
 
     const scheduleNextFrame = () => {
       if (disposed || !isTabVisible || !isInViewport) return;
+      cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(tick);
     };
 

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildAppHash, parseAppLocation } from './appRouting';
+import { searchNavigationTargets } from './navigationCatalog';
 import {
   ENCYCLOPEDIA_ARTICLES,
   resolveEncyclopediaArticleId,
@@ -275,3 +276,34 @@ test('Link Hygiene: no dead href="#" links or obsolete broken external astronomy
   const domovSrc = fs.readFileSync(path.resolve(srcRoot, 'pages/DomovPage.tsx'), 'utf8');
   assert.equal(/newsletter/i.test(domovSrc), false, 'DomovPage must not include newsletter UI');
 });
+
+test('Orion Universe is publicly deactivated and restricted to Administration only', () => {
+  assert.deepEqual(parseAppLocation('#admin'), { page: 'magazin', magazineView: 'admin' });
+  assert.deepEqual(parseAppLocation('#administracia'), { page: 'magazin', magazineView: 'admin' });
+
+  // Hidden from public quick search & curated defaults
+  const publicSearchHits = [
+    ...searchNavigationTargets('orion universe', 20),
+    ...searchNavigationTargets('', 20),
+  ];
+  assert.equal(
+    publicSearchHits.some((t) => t.page === 'orion-universe'),
+    false,
+    'Public quick navigation must not expose orion-universe'
+  );
+
+  const srcRoot = path.resolve(process.cwd(), 'src');
+  const headerSrc = fs.readFileSync(path.resolve(srcRoot, 'components/Header.tsx'), 'utf8');
+  const footerSrc = fs.readFileSync(path.resolve(srcRoot, 'components/Footer.tsx'), 'utf8');
+  const appSrc = fs.readFileSync(path.resolve(srcRoot, 'App.tsx'), 'utf8');
+  const adminSrc = fs.readFileSync(path.resolve(srcRoot, 'components/magazine/MagazineAdminPanel.tsx'), 'utf8');
+
+  assert.equal(headerSrc.includes("page: 'orion-universe'"), false, 'Header must not link to orion-universe');
+  assert.equal(footerSrc.includes("id: 'orion-universe'"), false, 'Footer must not link to orion-universe');
+  assert.equal(appSrc.includes('<OrionUniversePage'), false, 'App.tsx must not render OrionUniversePage publicly');
+  assert.match(appSrc, /Orion Universe je dostupný iba v administrácii/);
+  assert.match(adminSrc, /18\. Orion Universe \(3D\)/);
+  assert.match(adminSrc, /<OrionUniversePage/);
+  assert.match(adminSrc, /embeddedInAdmin=\{true\}/);
+});
+

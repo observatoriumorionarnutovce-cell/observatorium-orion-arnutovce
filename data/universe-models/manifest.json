@@ -1,5 +1,1202 @@
 [
   {
+    "id": "lib-cas-a-snr",
+    "name": "Cassiopeia A (Zvyšok supernovy)",
+    "category": "Zvyšky supernov",
+    "description": "3D priestorová rekonštrukcia rázových vláken, ejekty Si/Fe a centrálnej neutrónovej hviezdy.",
+    "astronomicalSource": "NASA Chandra X-ray Observatory / NASA 3D Resources",
+    "qualityTier": "A",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "cassiopeia-a"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 535868,
+        "triangleCount": 5728,
+        "vertexCount": 3161,
+        "params": {
+          "name": "Cassiopeia A",
+          "category": "Zvyšky supernov",
+          "subtype": "zvyšok supernovy",
+          "primaryColor": "#f97316",
+          "secondaryColor": "#22d3ee",
+          "accentColor": "#a855f7",
+          "detailLevel": "medium",
+          "scaleFactor": 1,
+          "roughness": 0.68,
+          "metalness": 0.02,
+          "emissiveStrength": 0.85,
+          "oblateness": 0,
+          "axialTiltDeg": 15,
+          "hasRings": false,
+          "ringColor": "#22d3ee",
+          "seed": 1313
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 535868,
+    "triangleCount": 5728,
+    "vertexCount": 3161,
+    "meshCount": 5,
+    "textureCount": 4,
+    "textureNames": [
+      "orion_proc_nebula_1313",
+      "orion_proc_nebula_1313",
+      "orion_proc_nebula_1313",
+      "orion_proc_nebula_1313"
+    ],
+    "maxDimension": 2.96,
+    "estimatedVramBytes": 1231108,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 535868,
+      "actualLength": 535868,
+      "meshCount": 5,
+      "primitiveCount": 5,
+      "vertexCount": 3161,
+      "triangleCount": 5728,
+      "materialCount": 5,
+      "textureCount": 4,
+      "nodeCount": 6,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -1.48,
+        -1.48,
+        -0.18
+      ],
+      "boundsMax": [
+        1.48,
+        1.48,
+        0.18
+      ],
+      "maxDimension": 2.96,
+      "textureNames": [
+        "embedded_tex_1",
+        "embedded_tex_2",
+        "embedded_tex_3",
+        "embedded_tex_4"
+      ],
+      "estimatedVramBytes": 1231108
+    },
+    "generatorParams": {
+      "name": "Cassiopeia A",
+      "category": "Zvyšky supernov",
+      "subtype": "zvyšok supernovy",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#22d3ee",
+      "accentColor": "#a855f7",
+      "detailLevel": "medium",
+      "scaleFactor": 1,
+      "roughness": 0.68,
+      "metalness": 0.02,
+      "emissiveStrength": 0.85,
+      "oblateness": 0,
+      "axialTiltDeg": 15,
+      "hasRings": false,
+      "ringColor": "#22d3ee",
+      "seed": 1313
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "supernova",
+      "chandra",
+      "cas a"
+    ]
+  },
+  {
+    "id": "lib-eta-carinae-homunculus",
+    "name": "Eta Carinae – Homunculus Nebula",
+    "category": "Hmloviny",
+    "description": "Vedecká 3D morfologická rekonštrukcia bipolárnych lalokov hmloviny Homunculus.",
+    "astronomicalSource": "ESO VLT/X-shooter (Steffen et al. 2014, 3dmodel_004)",
+    "qualityTier": "A",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "eta-carinae"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 414872,
+        "triangleCount": 5044,
+        "vertexCount": 2817,
+        "params": {
+          "name": "Eta Carinae Homunculus",
+          "category": "Hmloviny",
+          "subtype": "bipolárna hmlovina",
+          "primaryColor": "#f97316",
+          "secondaryColor": "#ec4899",
+          "accentColor": "#38bdf8",
+          "detailLevel": "medium",
+          "scaleFactor": 1,
+          "roughness": 0.65,
+          "metalness": 0,
+          "emissiveStrength": 0.72,
+          "oblateness": 0,
+          "axialTiltDeg": 41,
+          "hasRings": false,
+          "ringColor": "#38bdf8",
+          "seed": 1010
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 414872,
+    "triangleCount": 5044,
+    "vertexCount": 2817,
+    "meshCount": 5,
+    "textureCount": 3,
+    "textureNames": [
+      "orion_proc_nebula_1010",
+      "orion_proc_nebula_1010",
+      "orion_proc_nebula_1010"
+    ],
+    "maxDimension": 2.52,
+    "estimatedVramBytes": 948372,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 414872,
+      "actualLength": 414872,
+      "meshCount": 5,
+      "primitiveCount": 5,
+      "vertexCount": 2817,
+      "triangleCount": 5044,
+      "materialCount": 5,
+      "textureCount": 3,
+      "nodeCount": 7,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -1.26,
+        -1.26,
+        -0.643
+      ],
+      "boundsMax": [
+        1.26,
+        1.26,
+        0.643
+      ],
+      "maxDimension": 2.52,
+      "textureNames": [
+        "embedded_tex_1",
+        "embedded_tex_2",
+        "embedded_tex_3"
+      ],
+      "estimatedVramBytes": 948372
+    },
+    "generatorParams": {
+      "name": "Eta Carinae Homunculus",
+      "category": "Hmloviny",
+      "subtype": "bipolárna hmlovina",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ec4899",
+      "accentColor": "#38bdf8",
+      "detailLevel": "medium",
+      "scaleFactor": 1,
+      "roughness": 0.65,
+      "metalness": 0,
+      "emissiveStrength": 0.72,
+      "oblateness": 0,
+      "axialTiltDeg": 41,
+      "hasRings": false,
+      "ringColor": "#38bdf8",
+      "seed": 1010
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "hmlovina",
+      "eta carinae",
+      "bipolárna"
+    ]
+  },
+  {
+    "id": "lib-m104-sombrero",
+    "name": "Galaxia Sombrero (M104)",
+    "category": "Galaxie",
+    "description": "Galaxia s dominantnou centrálnou výduťou a výrazným prachovým prstencom v rovine disku.",
+    "astronomicalSource": "NASA/ESA Hubble & JWST / Spitzer",
+    "qualityTier": "B",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "m104"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 171896,
+        "triangleCount": 6732,
+        "vertexCount": 3799,
+        "params": {
+          "name": "M104 Sombrero",
+          "category": "Galaxie",
+          "subtype": "sombrero prachový pás",
+          "primaryColor": "#fef3c7",
+          "secondaryColor": "#f59e0b",
+          "accentColor": "#93c5fd",
+          "detailLevel": "medium",
+          "scaleFactor": 1,
+          "roughness": 0.55,
+          "metalness": 0,
+          "emissiveStrength": 0.68,
+          "oblateness": 0.18,
+          "axialTiltDeg": 84,
+          "hasRings": false,
+          "ringColor": "#fbbf24",
+          "seed": 909
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 171896,
+    "triangleCount": 6732,
+    "vertexCount": 3799,
+    "meshCount": 7,
+    "textureCount": 0,
+    "textureNames": [],
+    "maxDimension": 3.722,
+    "estimatedVramBytes": 217548,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 171896,
+      "actualLength": 171896,
+      "meshCount": 7,
+      "primitiveCount": 7,
+      "vertexCount": 3799,
+      "triangleCount": 6732,
+      "materialCount": 7,
+      "textureCount": 0,
+      "nodeCount": 8,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -1.861,
+        -1.861,
+        -1.625
+      ],
+      "boundsMax": [
+        1.861,
+        1.861,
+        1.625
+      ],
+      "maxDimension": 3.722,
+      "textureNames": [],
+      "estimatedVramBytes": 217548
+    },
+    "generatorParams": {
+      "name": "M104 Sombrero",
+      "category": "Galaxie",
+      "subtype": "sombrero prachový pás",
+      "primaryColor": "#fef3c7",
+      "secondaryColor": "#f59e0b",
+      "accentColor": "#93c5fd",
+      "detailLevel": "medium",
+      "scaleFactor": 1,
+      "roughness": 0.55,
+      "metalness": 0,
+      "emissiveStrength": 0.68,
+      "oblateness": 0.18,
+      "axialTiltDeg": 84,
+      "hasRings": false,
+      "ringColor": "#fbbf24",
+      "seed": 909
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "galaxia",
+      "sombrero",
+      "prachový pás",
+      "s0/sa"
+    ]
+  },
+  {
+    "id": "lib-trappist1e-exo",
+    "name": "TRAPPIST-1e (Kamenná exoplanéta)",
+    "category": "Exoplanéty",
+    "description": "Viazane rotujúca kamenná exoplanéta v obývateľnej zóne červeného trpaslíka.",
+    "astronomicalSource": "NASA Exoplanet Archive / JWST",
+    "qualityTier": "B",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "trappist-1e"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 168236,
+        "triangleCount": 3648,
+        "vertexCount": 2057,
+        "params": {
+          "name": "TRAPPIST-1e",
+          "category": "Exoplanéty",
+          "subtype": "kamenná exoplanéta",
+          "primaryColor": "#0369a1",
+          "secondaryColor": "#92400e",
+          "accentColor": "#38bdf8",
+          "detailLevel": "medium",
+          "scaleFactor": 0.96,
+          "roughness": 0.62,
+          "metalness": 0.06,
+          "emissiveStrength": 0.18,
+          "oblateness": 0.01,
+          "axialTiltDeg": 2,
+          "hasRings": false,
+          "ringColor": "#38bdf8",
+          "seed": 606
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 168236,
+    "triangleCount": 3648,
+    "vertexCount": 2057,
+    "meshCount": 3,
+    "textureCount": 1,
+    "textureNames": [
+      "orion_proc_surface_606"
+    ],
+    "maxDimension": 2.006,
+    "estimatedVramBytes": 379972,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 168236,
+      "actualLength": 168236,
+      "meshCount": 3,
+      "primitiveCount": 3,
+      "vertexCount": 2057,
+      "triangleCount": 3648,
+      "materialCount": 3,
+      "textureCount": 1,
+      "nodeCount": 4,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -1.003,
+        -1.003,
+        -1.003
+      ],
+      "boundsMax": [
+        1.003,
+        1.003,
+        1.003
+      ],
+      "maxDimension": 2.006,
+      "textureNames": [
+        "embedded_tex_1"
+      ],
+      "estimatedVramBytes": 379972
+    },
+    "generatorParams": {
+      "name": "TRAPPIST-1e",
+      "category": "Exoplanéty",
+      "subtype": "kamenná exoplanéta",
+      "primaryColor": "#0369a1",
+      "secondaryColor": "#92400e",
+      "accentColor": "#38bdf8",
+      "detailLevel": "medium",
+      "scaleFactor": 0.96,
+      "roughness": 0.62,
+      "metalness": 0.06,
+      "emissiveStrength": 0.18,
+      "oblateness": 0.01,
+      "axialTiltDeg": 2,
+      "hasRings": false,
+      "ringColor": "#38bdf8",
+      "seed": 606
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "exoplanéta",
+      "trappist",
+      "obývateľná zóna"
+    ]
+  },
+  {
+    "id": "lib-sgr-a-star",
+    "name": "Sagittarius A* (Relativistický akrečný disk)",
+    "category": "Čierne diery",
+    "description": "Horizont udalostí, fotónová sféra a dopplerovsky posunutý akrečný disk.",
+    "astronomicalSource": "Event Horizon Telescope (EHT) / GRAVITY",
+    "qualityTier": "B",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "sgr-a-star"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 70152,
+        "triangleCount": 2608,
+        "vertexCount": 1528,
+        "params": {
+          "name": "Sagittarius A*",
+          "category": "Čierne diery",
+          "subtype": "supermasívna čierna diera",
+          "primaryColor": "#f59e0b",
+          "secondaryColor": "#ef4444",
+          "accentColor": "#38bdf8",
+          "detailLevel": "medium",
+          "scaleFactor": 1,
+          "roughness": 0.32,
+          "metalness": 0.05,
+          "emissiveStrength": 1.1,
+          "oblateness": 0,
+          "axialTiltDeg": 28,
+          "hasRings": true,
+          "ringColor": "#f59e0b",
+          "seed": 1212
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 70152,
+    "triangleCount": 2608,
+    "vertexCount": 1528,
+    "meshCount": 4,
+    "textureCount": 0,
+    "textureNames": [],
+    "maxDimension": 4.7,
+    "estimatedVramBytes": 86304,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 70152,
+      "actualLength": 70152,
+      "meshCount": 4,
+      "primitiveCount": 4,
+      "vertexCount": 1528,
+      "triangleCount": 2608,
+      "materialCount": 4,
+      "textureCount": 0,
+      "nodeCount": 6,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -2.35,
+        -2.35,
+        -0.62
+      ],
+      "boundsMax": [
+        2.35,
+        2.35,
+        0.62
+      ],
+      "maxDimension": 4.7,
+      "textureNames": [],
+      "estimatedVramBytes": 86304
+    },
+    "generatorParams": {
+      "name": "Sagittarius A*",
+      "category": "Čierne diery",
+      "subtype": "supermasívna čierna diera",
+      "primaryColor": "#f59e0b",
+      "secondaryColor": "#ef4444",
+      "accentColor": "#38bdf8",
+      "detailLevel": "medium",
+      "scaleFactor": 1,
+      "roughness": 0.32,
+      "metalness": 0.05,
+      "emissiveStrength": 1.1,
+      "oblateness": 0,
+      "axialTiltDeg": 28,
+      "hasRings": true,
+      "ringColor": "#f59e0b",
+      "seed": 1212
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "čierna diera",
+      "eht",
+      "akrečný disk"
+    ]
+  },
+  {
+    "id": "lib-bennu-ast",
+    "name": "Asteroid (101955) Bennu",
+    "category": "Asteroidy",
+    "description": "Uhlíkatý asteroid triedy rubble-pile s rovníkovým valom a povrchovými balvanmi.",
+    "astronomicalSource": "NASA OSIRIS-REx OLA Shape Model",
+    "qualityTier": "A",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "bennu"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 80164,
+        "triangleCount": 288,
+        "vertexCount": 864,
+        "params": {
+          "name": "Asteroid Bennu",
+          "category": "Asteroidy",
+          "subtype": "rubble-pile asteroid",
+          "primaryColor": "#57534e",
+          "secondaryColor": "#78716c",
+          "accentColor": "#d6d3d1",
+          "detailLevel": "medium",
+          "scaleFactor": 0.95,
+          "roughness": 0.94,
+          "metalness": 0.14,
+          "emissiveStrength": 0,
+          "oblateness": 0.12,
+          "axialTiltDeg": 177,
+          "hasRings": false,
+          "ringColor": "#a8a29e",
+          "seed": 808
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 80164,
+    "triangleCount": 288,
+    "vertexCount": 864,
+    "meshCount": 4,
+    "textureCount": 1,
+    "textureNames": [
+      "orion_proc_craters_808"
+    ],
+    "maxDimension": 1.757,
+    "estimatedVramBytes": 296704,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 80164,
+      "actualLength": 80164,
+      "meshCount": 4,
+      "primitiveCount": 4,
+      "vertexCount": 864,
+      "triangleCount": 288,
+      "materialCount": 1,
+      "textureCount": 1,
+      "nodeCount": 5,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -0.811,
+        -0.887,
+        -0.845
+      ],
+      "boundsMax": [
+        0.837,
+        0.815,
+        0.911
+      ],
+      "maxDimension": 1.757,
+      "textureNames": [
+        "embedded_tex_1"
+      ],
+      "estimatedVramBytes": 296704
+    },
+    "generatorParams": {
+      "name": "Asteroid Bennu",
+      "category": "Asteroidy",
+      "subtype": "rubble-pile asteroid",
+      "primaryColor": "#57534e",
+      "secondaryColor": "#78716c",
+      "accentColor": "#d6d3d1",
+      "detailLevel": "medium",
+      "scaleFactor": 0.95,
+      "roughness": 0.94,
+      "metalness": 0.14,
+      "emissiveStrength": 0,
+      "oblateness": 0.12,
+      "axialTiltDeg": 177,
+      "hasRings": false,
+      "ringColor": "#a8a29e",
+      "seed": 808
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "asteroid",
+      "osiris-rex",
+      "nasa"
+    ]
+  },
+  {
+    "id": "lib-67p-churyumov",
+    "name": "Kométa 67P/Čurjumov-Gerasimenko",
+    "category": "Kométy",
+    "description": "Dvojlalokové kometárne jadro s aktívnou komou, iónovým a prachovým chvostom.",
+    "astronomicalSource": "ESA Rosetta OSIRIS Shape Model",
+    "qualityTier": "A",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "67p"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 70460,
+        "triangleCount": 916,
+        "vertexCount": 1471,
+        "params": {
+          "name": "Kométa 67P",
+          "category": "Kométy",
+          "subtype": "dvojlaloková kométa",
+          "primaryColor": "#475569",
+          "secondaryColor": "#94a3b8",
+          "accentColor": "#38bdf8",
+          "detailLevel": "medium",
+          "scaleFactor": 0.95,
+          "roughness": 0.92,
+          "metalness": 0.04,
+          "emissiveStrength": 0.45,
+          "oblateness": 0,
+          "axialTiltDeg": 38,
+          "hasRings": false,
+          "ringColor": "#38bdf8",
+          "seed": 707
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 70460,
+    "triangleCount": 916,
+    "vertexCount": 1471,
+    "meshCount": 5,
+    "textureCount": 0,
+    "textureNames": [],
+    "maxDimension": 3.23,
+    "estimatedVramBytes": 63948,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 70460,
+      "actualLength": 70460,
+      "meshCount": 5,
+      "primitiveCount": 5,
+      "vertexCount": 1471,
+      "triangleCount": 916,
+      "materialCount": 4,
+      "textureCount": 0,
+      "nodeCount": 6,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -0.902,
+        -1.615,
+        -0.902
+      ],
+      "boundsMax": [
+        0.902,
+        1.615,
+        0.902
+      ],
+      "maxDimension": 3.23,
+      "textureNames": [],
+      "estimatedVramBytes": 63948
+    },
+    "generatorParams": {
+      "name": "Kométa 67P",
+      "category": "Kométy",
+      "subtype": "dvojlaloková kométa",
+      "primaryColor": "#475569",
+      "secondaryColor": "#94a3b8",
+      "accentColor": "#38bdf8",
+      "detailLevel": "medium",
+      "scaleFactor": 0.95,
+      "roughness": 0.92,
+      "metalness": 0.04,
+      "emissiveStrength": 0.45,
+      "oblateness": 0,
+      "axialTiltDeg": 38,
+      "hasRings": false,
+      "ringColor": "#38bdf8",
+      "seed": 707
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "kométa",
+      "rosetta",
+      "esa"
+    ]
+  },
+  {
+    "id": "lib-betelgeuse-var",
+    "name": "Betelgeuze (Pulzujúci červený nadobor)",
+    "category": "Hviezdy",
+    "description": "Konvekčná fotosféra červeného nadobra s chromosférou a magnetickými protuberanciami.",
+    "astronomicalSource": "ESO VLT/VLTI & Gaia DR3",
+    "qualityTier": "B",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "betelgeuse"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 92004,
+        "triangleCount": 3248,
+        "vertexCount": 1837,
+        "params": {
+          "name": "Betelgeuze",
+          "category": "Hviezdy",
+          "subtype": "pulzujúci červený nadobor",
+          "primaryColor": "#f97316",
+          "secondaryColor": "#ef4444",
+          "accentColor": "#fde047",
+          "detailLevel": "medium",
+          "scaleFactor": 1.1,
+          "roughness": 0.42,
+          "metalness": 0,
+          "emissiveStrength": 1.15,
+          "oblateness": 0.02,
+          "axialTiltDeg": 18,
+          "hasRings": false,
+          "ringColor": "#fde047",
+          "seed": 505
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 92004,
+    "triangleCount": 3248,
+    "vertexCount": 1837,
+    "meshCount": 3,
+    "textureCount": 0,
+    "textureNames": [],
+    "maxDimension": 2.464,
+    "estimatedVramBytes": 105108,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 92004,
+      "actualLength": 92004,
+      "meshCount": 3,
+      "primitiveCount": 3,
+      "vertexCount": 1837,
+      "triangleCount": 3248,
+      "materialCount": 3,
+      "textureCount": 0,
+      "nodeCount": 4,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -1.232,
+        -1.232,
+        -1.232
+      ],
+      "boundsMax": [
+        1.232,
+        1.232,
+        1.232
+      ],
+      "maxDimension": 2.464,
+      "textureNames": [],
+      "estimatedVramBytes": 105108
+    },
+    "generatorParams": {
+      "name": "Betelgeuze",
+      "category": "Hviezdy",
+      "subtype": "pulzujúci červený nadobor",
+      "primaryColor": "#f97316",
+      "secondaryColor": "#ef4444",
+      "accentColor": "#fde047",
+      "detailLevel": "medium",
+      "scaleFactor": 1.1,
+      "roughness": 0.42,
+      "metalness": 0,
+      "emissiveStrength": 1.15,
+      "oblateness": 0.02,
+      "axialTiltDeg": 18,
+      "hasRings": false,
+      "ringColor": "#fde047",
+      "seed": 505
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "hviezda",
+      "premenná hviezda",
+      "nadobor"
+    ]
+  },
+  {
+    "id": "lib-jwst-l2-other",
+    "name": "Kvazar / Gravitačná šošovka 3C 273",
+    "category": "Ostatné astronomické objekty",
+    "description": "Relativistický kvazar s jadrovým výtryskom a gravitačno-šošovkovou štruktúrou.",
+    "astronomicalSource": "NASA/ESA Hubble / Chandra",
+    "qualityTier": "B",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "bh-3c273"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 40108,
+        "triangleCount": 1224,
+        "vertexCount": 853,
+        "params": {
+          "name": "Kvazar 3C 273",
+          "category": "Ostatné astronomické objekty",
+          "subtype": "aktívne jadro kvazaru",
+          "primaryColor": "#60a5fa",
+          "secondaryColor": "#f472b6",
+          "accentColor": "#e0f2fe",
+          "detailLevel": "medium",
+          "scaleFactor": 1,
+          "roughness": 0.4,
+          "metalness": 0.12,
+          "emissiveStrength": 0.88,
+          "oblateness": 0,
+          "axialTiltDeg": 34,
+          "hasRings": false,
+          "ringColor": "#60a5fa",
+          "seed": 1414
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 40108,
+    "triangleCount": 1224,
+    "vertexCount": 853,
+    "meshCount": 2,
+    "textureCount": 0,
+    "textureNames": [],
+    "maxDimension": 2.65,
+    "estimatedVramBytes": 45396,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 40108,
+      "actualLength": 40108,
+      "meshCount": 2,
+      "primitiveCount": 2,
+      "vertexCount": 853,
+      "triangleCount": 1224,
+      "materialCount": 2,
+      "textureCount": 0,
+      "nodeCount": 4,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -1.325,
+        -1.325,
+        -0.702
+      ],
+      "boundsMax": [
+        1.325,
+        1.325,
+        0.751
+      ],
+      "maxDimension": 2.65,
+      "textureNames": [],
+      "estimatedVramBytes": 45396
+    },
+    "generatorParams": {
+      "name": "Kvazar 3C 273",
+      "category": "Ostatné astronomické objekty",
+      "subtype": "aktívne jadro kvazaru",
+      "primaryColor": "#60a5fa",
+      "secondaryColor": "#f472b6",
+      "accentColor": "#e0f2fe",
+      "detailLevel": "medium",
+      "scaleFactor": 1,
+      "roughness": 0.4,
+      "metalness": 0.12,
+      "emissiveStrength": 0.88,
+      "oblateness": 0,
+      "axialTiltDeg": 34,
+      "hasRings": false,
+      "ringColor": "#60a5fa",
+      "seed": 1414
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "kvazar",
+      "agn",
+      "ostatné"
+    ]
+  },
+  {
+    "id": "lib-m13-hercules",
+    "name": "Guľová hviezdokopa M13",
+    "category": "Hviezdokopy",
+    "description": "Viacvrstvová sférická distribúcia starých obrov a modrých oneskorencov v jadre M13.",
+    "astronomicalSource": "ESA/Hubble / Harris Globular Cluster Catalog",
+    "qualityTier": "B",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "m13-hercules"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 17628,
+        "triangleCount": 1424,
+        "vertexCount": 968,
+        "params": {
+          "name": "M13 v Herkulovi",
+          "category": "Hviezdokopy",
+          "subtype": "guľová hviezdokopa",
+          "primaryColor": "#fef08a",
+          "secondaryColor": "#fb923c",
+          "accentColor": "#bae6fd",
+          "detailLevel": "medium",
+          "scaleFactor": 1,
+          "roughness": 0.3,
+          "metalness": 0,
+          "emissiveStrength": 0.9,
+          "oblateness": 0.02,
+          "axialTiltDeg": 0,
+          "hasRings": false,
+          "ringColor": "#fef08a",
+          "seed": 1111
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 17628,
+    "triangleCount": 1424,
+    "vertexCount": 968,
+    "meshCount": 8,
+    "textureCount": 0,
+    "textureNames": [],
+    "maxDimension": 0.22,
+    "estimatedVramBytes": 51936,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 17628,
+      "actualLength": 17628,
+      "meshCount": 8,
+      "primitiveCount": 8,
+      "vertexCount": 968,
+      "triangleCount": 1424,
+      "materialCount": 4,
+      "textureCount": 0,
+      "nodeCount": 29,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -0.11,
+        -0.11,
+        -0.11
+      ],
+      "boundsMax": [
+        0.11,
+        0.11,
+        0.11
+      ],
+      "maxDimension": 0.22,
+      "textureNames": [],
+      "estimatedVramBytes": 51936
+    },
+    "generatorParams": {
+      "name": "M13 v Herkulovi",
+      "category": "Hviezdokopy",
+      "subtype": "guľová hviezdokopa",
+      "primaryColor": "#fef08a",
+      "secondaryColor": "#fb923c",
+      "accentColor": "#bae6fd",
+      "detailLevel": "medium",
+      "scaleFactor": 1,
+      "roughness": 0.3,
+      "metalness": 0,
+      "emissiveStrength": 0.9,
+      "oblateness": 0.02,
+      "axialTiltDeg": 0,
+      "hasRings": false,
+      "ringColor": "#fef08a",
+      "seed": 1111
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "hviezdokopa",
+      "m13",
+      "guľová"
+    ]
+  },
+  {
+    "id": "lib-moon-lro",
+    "name": "Mesiac (LRO Kráterový reliéf)",
+    "category": "Prirodzené mesiace",
+    "description": "Anortozitová vysočina a bazaltové moria na základe dát NASA LRO LOLA.",
+    "astronomicalSource": "NASA Lunar Reconnaissance Orbiter",
+    "qualityTier": "B",
+    "format": "glb",
+    "status": "Pripravený",
+    "assignedObjectIds": [
+      "moon-luna"
+    ],
+    "version": 1,
+    "versions": [
+      {
+        "version": 1,
+        "updatedAt": "2026-12-23T09:33:31.031Z",
+        "author": "Observatórium Orion Atlas",
+        "note": "Vedecký predvolený 3D GLB model Fázy 7",
+        "byteLength": 100540,
+        "triangleCount": 1820,
+        "vertexCount": 1246,
+        "params": {
+          "name": "Mesiac",
+          "category": "Prirodzené mesiace",
+          "subtype": "kamenný mesiac",
+          "primaryColor": "#94a3b8",
+          "secondaryColor": "#475569",
+          "accentColor": "#e2e8f0",
+          "detailLevel": "medium",
+          "scaleFactor": 0.92,
+          "roughness": 0.9,
+          "metalness": 0.04,
+          "emissiveStrength": 0,
+          "oblateness": 0.01,
+          "axialTiltDeg": 6.68,
+          "hasRings": false,
+          "ringColor": "#cbd5e1",
+          "seed": 404
+        }
+      }
+    ],
+    "createdAt": "2026-12-23T09:33:31.031Z",
+    "updatedAt": "2026-12-23T09:33:31.031Z",
+    "hasBinary": true,
+    "byteLength": 100540,
+    "triangleCount": 1820,
+    "vertexCount": 1246,
+    "meshCount": 3,
+    "textureCount": 1,
+    "textureNames": [
+      "orion_proc_craters_404"
+    ],
+    "maxDimension": 1.757,
+    "estimatedVramBytes": 328840,
+    "diagnostics": {
+      "valid": true,
+      "magic": "glTF",
+      "gltfVersion": 2,
+      "declaredLength": 100540,
+      "actualLength": 100540,
+      "meshCount": 3,
+      "primitiveCount": 3,
+      "vertexCount": 1246,
+      "triangleCount": 1820,
+      "materialCount": 3,
+      "textureCount": 1,
+      "nodeCount": 4,
+      "hasBoundingBox": true,
+      "boundsMin": [
+        -0.876,
+        -0.858,
+        -0.892
+      ],
+      "boundsMax": [
+        0.88,
+        0.884,
+        0.865
+      ],
+      "maxDimension": 1.757,
+      "textureNames": [
+        "embedded_tex_1"
+      ],
+      "estimatedVramBytes": 328840
+    },
+    "generatorParams": {
+      "name": "Mesiac",
+      "category": "Prirodzené mesiace",
+      "subtype": "kamenný mesiac",
+      "primaryColor": "#94a3b8",
+      "secondaryColor": "#475569",
+      "accentColor": "#e2e8f0",
+      "detailLevel": "medium",
+      "scaleFactor": 0.92,
+      "roughness": 0.9,
+      "metalness": 0.04,
+      "emissiveStrength": 0,
+      "oblateness": 0.01,
+      "axialTiltDeg": 6.68,
+      "hasRings": false,
+      "ringColor": "#cbd5e1",
+      "seed": 404
+    },
+    "overrideAtlasRenderer": false,
+    "tags": [
+      "mesiac",
+      "krátery",
+      "lro"
+    ]
+  },
+  {
     "id": "lib-1797686450832-uuxj",
     "name": "Playwright Mars Custom GLB",
     "category": "Planéty",
@@ -105,1203 +1302,6 @@
     "overrideAtlasRenderer": true,
     "tags": [
       "planéty"
-    ]
-  },
-  {
-    "id": "lib-jwst-l2-other",
-    "name": "Kvazar / Gravitačná šošovka 3C 273",
-    "category": "Ostatné astronomické objekty",
-    "description": "Relativistický kvazar s jadrovým výtryskom a gravitačno-šošovkovou štruktúrou.",
-    "astronomicalSource": "NASA/ESA Hubble / Chandra",
-    "qualityTier": "B",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "bh-3c273"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 40108,
-        "triangleCount": 1224,
-        "vertexCount": 853,
-        "params": {
-          "name": "Kvazar 3C 273",
-          "category": "Ostatné astronomické objekty",
-          "subtype": "aktívne jadro kvazaru",
-          "primaryColor": "#60a5fa",
-          "secondaryColor": "#f472b6",
-          "accentColor": "#e0f2fe",
-          "detailLevel": "medium",
-          "scaleFactor": 1,
-          "roughness": 0.4,
-          "metalness": 0.12,
-          "emissiveStrength": 0.88,
-          "oblateness": 0,
-          "axialTiltDeg": 34,
-          "hasRings": false,
-          "ringColor": "#60a5fa",
-          "seed": 1414
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 40108,
-    "triangleCount": 1224,
-    "vertexCount": 853,
-    "meshCount": 2,
-    "textureCount": 0,
-    "textureNames": [],
-    "maxDimension": 2.65,
-    "estimatedVramBytes": 45396,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 40108,
-      "actualLength": 40108,
-      "meshCount": 2,
-      "primitiveCount": 2,
-      "vertexCount": 853,
-      "triangleCount": 1224,
-      "materialCount": 2,
-      "textureCount": 0,
-      "nodeCount": 4,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -1.325,
-        -1.325,
-        -0.702
-      ],
-      "boundsMax": [
-        1.325,
-        1.325,
-        0.751
-      ],
-      "maxDimension": 2.65,
-      "textureNames": [],
-      "estimatedVramBytes": 45396
-    },
-    "generatorParams": {
-      "name": "Kvazar 3C 273",
-      "category": "Ostatné astronomické objekty",
-      "subtype": "aktívne jadro kvazaru",
-      "primaryColor": "#60a5fa",
-      "secondaryColor": "#f472b6",
-      "accentColor": "#e0f2fe",
-      "detailLevel": "medium",
-      "scaleFactor": 1,
-      "roughness": 0.4,
-      "metalness": 0.12,
-      "emissiveStrength": 0.88,
-      "oblateness": 0,
-      "axialTiltDeg": 34,
-      "hasRings": false,
-      "ringColor": "#60a5fa",
-      "seed": 1414
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "kvazar",
-      "agn",
-      "ostatné"
-    ]
-  },
-  {
-    "id": "lib-cas-a-snr",
-    "name": "Cassiopeia A (Zvyšok supernovy)",
-    "category": "Zvyšky supernov",
-    "description": "3D priestorová rekonštrukcia rázových vláken, ejekty Si/Fe a centrálnej neutrónovej hviezdy.",
-    "astronomicalSource": "NASA Chandra X-ray Observatory / NASA 3D Resources",
-    "qualityTier": "A",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "cassiopeia-a"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 532076,
-        "triangleCount": 5728,
-        "vertexCount": 3161,
-        "params": {
-          "name": "Cassiopeia A",
-          "category": "Zvyšky supernov",
-          "subtype": "zvyšok supernovy",
-          "primaryColor": "#f97316",
-          "secondaryColor": "#22d3ee",
-          "accentColor": "#a855f7",
-          "detailLevel": "medium",
-          "scaleFactor": 1,
-          "roughness": 0.68,
-          "metalness": 0.02,
-          "emissiveStrength": 0.85,
-          "oblateness": 0,
-          "axialTiltDeg": 15,
-          "hasRings": false,
-          "ringColor": "#22d3ee",
-          "seed": 1313
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 532076,
-    "triangleCount": 5728,
-    "vertexCount": 3161,
-    "meshCount": 5,
-    "textureCount": 4,
-    "textureNames": [
-      "orion_proc_nebula_1313",
-      "orion_proc_nebula_1313",
-      "orion_proc_nebula_1313",
-      "orion_proc_nebula_1313"
-    ],
-    "maxDimension": 2.96,
-    "estimatedVramBytes": 1231108,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 532076,
-      "actualLength": 532076,
-      "meshCount": 5,
-      "primitiveCount": 5,
-      "vertexCount": 3161,
-      "triangleCount": 5728,
-      "materialCount": 5,
-      "textureCount": 4,
-      "nodeCount": 6,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -1.48,
-        -1.48,
-        -0.18
-      ],
-      "boundsMax": [
-        1.48,
-        1.48,
-        0.18
-      ],
-      "maxDimension": 2.96,
-      "textureNames": [
-        "embedded_tex_1",
-        "embedded_tex_2",
-        "embedded_tex_3",
-        "embedded_tex_4"
-      ],
-      "estimatedVramBytes": 1231108
-    },
-    "generatorParams": {
-      "name": "Cassiopeia A",
-      "category": "Zvyšky supernov",
-      "subtype": "zvyšok supernovy",
-      "primaryColor": "#f97316",
-      "secondaryColor": "#22d3ee",
-      "accentColor": "#a855f7",
-      "detailLevel": "medium",
-      "scaleFactor": 1,
-      "roughness": 0.68,
-      "metalness": 0.02,
-      "emissiveStrength": 0.85,
-      "oblateness": 0,
-      "axialTiltDeg": 15,
-      "hasRings": false,
-      "ringColor": "#22d3ee",
-      "seed": 1313
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "supernova",
-      "chandra",
-      "cas a"
-    ]
-  },
-  {
-    "id": "lib-sgr-a-star",
-    "name": "Sagittarius A* (Relativistický akrečný disk)",
-    "category": "Čierne diery",
-    "description": "Horizont udalostí, fotónová sféra a dopplerovsky posunutý akrečný disk.",
-    "astronomicalSource": "Event Horizon Telescope (EHT) / GRAVITY",
-    "qualityTier": "B",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "sgr-a-star"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 70152,
-        "triangleCount": 2608,
-        "vertexCount": 1528,
-        "params": {
-          "name": "Sagittarius A*",
-          "category": "Čierne diery",
-          "subtype": "supermasívna čierna diera",
-          "primaryColor": "#f59e0b",
-          "secondaryColor": "#ef4444",
-          "accentColor": "#38bdf8",
-          "detailLevel": "medium",
-          "scaleFactor": 1,
-          "roughness": 0.32,
-          "metalness": 0.05,
-          "emissiveStrength": 1.1,
-          "oblateness": 0,
-          "axialTiltDeg": 28,
-          "hasRings": true,
-          "ringColor": "#f59e0b",
-          "seed": 1212
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 70152,
-    "triangleCount": 2608,
-    "vertexCount": 1528,
-    "meshCount": 4,
-    "textureCount": 0,
-    "textureNames": [],
-    "maxDimension": 4.7,
-    "estimatedVramBytes": 86304,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 70152,
-      "actualLength": 70152,
-      "meshCount": 4,
-      "primitiveCount": 4,
-      "vertexCount": 1528,
-      "triangleCount": 2608,
-      "materialCount": 4,
-      "textureCount": 0,
-      "nodeCount": 6,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -2.35,
-        -2.35,
-        -0.62
-      ],
-      "boundsMax": [
-        2.35,
-        2.35,
-        0.62
-      ],
-      "maxDimension": 4.7,
-      "textureNames": [],
-      "estimatedVramBytes": 86304
-    },
-    "generatorParams": {
-      "name": "Sagittarius A*",
-      "category": "Čierne diery",
-      "subtype": "supermasívna čierna diera",
-      "primaryColor": "#f59e0b",
-      "secondaryColor": "#ef4444",
-      "accentColor": "#38bdf8",
-      "detailLevel": "medium",
-      "scaleFactor": 1,
-      "roughness": 0.32,
-      "metalness": 0.05,
-      "emissiveStrength": 1.1,
-      "oblateness": 0,
-      "axialTiltDeg": 28,
-      "hasRings": true,
-      "ringColor": "#f59e0b",
-      "seed": 1212
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "čierna diera",
-      "eht",
-      "akrečný disk"
-    ]
-  },
-  {
-    "id": "lib-m13-hercules",
-    "name": "Guľová hviezdokopa M13",
-    "category": "Hviezdokopy",
-    "description": "Viacvrstvová sférická distribúcia starých obrov a modrých oneskorencov v jadre M13.",
-    "astronomicalSource": "ESA/Hubble / Harris Globular Cluster Catalog",
-    "qualityTier": "B",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "m13-hercules"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 17628,
-        "triangleCount": 1424,
-        "vertexCount": 968,
-        "params": {
-          "name": "M13 v Herkulovi",
-          "category": "Hviezdokopy",
-          "subtype": "guľová hviezdokopa",
-          "primaryColor": "#fef08a",
-          "secondaryColor": "#fb923c",
-          "accentColor": "#bae6fd",
-          "detailLevel": "medium",
-          "scaleFactor": 1,
-          "roughness": 0.3,
-          "metalness": 0,
-          "emissiveStrength": 0.9,
-          "oblateness": 0.02,
-          "axialTiltDeg": 0,
-          "hasRings": false,
-          "ringColor": "#fef08a",
-          "seed": 1111
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 17628,
-    "triangleCount": 1424,
-    "vertexCount": 968,
-    "meshCount": 8,
-    "textureCount": 0,
-    "textureNames": [],
-    "maxDimension": 0.22,
-    "estimatedVramBytes": 51936,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 17628,
-      "actualLength": 17628,
-      "meshCount": 8,
-      "primitiveCount": 8,
-      "vertexCount": 968,
-      "triangleCount": 1424,
-      "materialCount": 4,
-      "textureCount": 0,
-      "nodeCount": 29,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -0.11,
-        -0.11,
-        -0.11
-      ],
-      "boundsMax": [
-        0.11,
-        0.11,
-        0.11
-      ],
-      "maxDimension": 0.22,
-      "textureNames": [],
-      "estimatedVramBytes": 51936
-    },
-    "generatorParams": {
-      "name": "M13 v Herkulovi",
-      "category": "Hviezdokopy",
-      "subtype": "guľová hviezdokopa",
-      "primaryColor": "#fef08a",
-      "secondaryColor": "#fb923c",
-      "accentColor": "#bae6fd",
-      "detailLevel": "medium",
-      "scaleFactor": 1,
-      "roughness": 0.3,
-      "metalness": 0,
-      "emissiveStrength": 0.9,
-      "oblateness": 0.02,
-      "axialTiltDeg": 0,
-      "hasRings": false,
-      "ringColor": "#fef08a",
-      "seed": 1111
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "hviezdokopa",
-      "m13",
-      "guľová"
-    ]
-  },
-  {
-    "id": "lib-eta-carinae-homunculus",
-    "name": "Eta Carinae – Homunculus Nebula",
-    "category": "Hmloviny",
-    "description": "Vedecká 3D morfologická rekonštrukcia bipolárnych lalokov hmloviny Homunculus.",
-    "astronomicalSource": "ESO VLT/X-shooter (Steffen et al. 2014, 3dmodel_004)",
-    "qualityTier": "A",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "eta-carinae"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 414860,
-        "triangleCount": 5044,
-        "vertexCount": 2817,
-        "params": {
-          "name": "Eta Carinae Homunculus",
-          "category": "Hmloviny",
-          "subtype": "bipolárna hmlovina",
-          "primaryColor": "#f97316",
-          "secondaryColor": "#ec4899",
-          "accentColor": "#38bdf8",
-          "detailLevel": "medium",
-          "scaleFactor": 1,
-          "roughness": 0.65,
-          "metalness": 0,
-          "emissiveStrength": 0.72,
-          "oblateness": 0,
-          "axialTiltDeg": 41,
-          "hasRings": false,
-          "ringColor": "#38bdf8",
-          "seed": 1010
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 414860,
-    "triangleCount": 5044,
-    "vertexCount": 2817,
-    "meshCount": 5,
-    "textureCount": 3,
-    "textureNames": [
-      "orion_proc_nebula_1010",
-      "orion_proc_nebula_1010",
-      "orion_proc_nebula_1010"
-    ],
-    "maxDimension": 2.52,
-    "estimatedVramBytes": 948372,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 414860,
-      "actualLength": 414860,
-      "meshCount": 5,
-      "primitiveCount": 5,
-      "vertexCount": 2817,
-      "triangleCount": 5044,
-      "materialCount": 5,
-      "textureCount": 3,
-      "nodeCount": 7,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -1.26,
-        -1.26,
-        -0.643
-      ],
-      "boundsMax": [
-        1.26,
-        1.26,
-        0.643
-      ],
-      "maxDimension": 2.52,
-      "textureNames": [
-        "embedded_tex_1",
-        "embedded_tex_2",
-        "embedded_tex_3"
-      ],
-      "estimatedVramBytes": 948372
-    },
-    "generatorParams": {
-      "name": "Eta Carinae Homunculus",
-      "category": "Hmloviny",
-      "subtype": "bipolárna hmlovina",
-      "primaryColor": "#f97316",
-      "secondaryColor": "#ec4899",
-      "accentColor": "#38bdf8",
-      "detailLevel": "medium",
-      "scaleFactor": 1,
-      "roughness": 0.65,
-      "metalness": 0,
-      "emissiveStrength": 0.72,
-      "oblateness": 0,
-      "axialTiltDeg": 41,
-      "hasRings": false,
-      "ringColor": "#38bdf8",
-      "seed": 1010
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "hmlovina",
-      "eta carinae",
-      "bipolárna"
-    ]
-  },
-  {
-    "id": "lib-m104-sombrero",
-    "name": "Galaxia Sombrero (M104)",
-    "category": "Galaxie",
-    "description": "Galaxia s dominantnou centrálnou výduťou a výrazným prachovým prstencom v rovine disku.",
-    "astronomicalSource": "NASA/ESA Hubble & JWST / Spitzer",
-    "qualityTier": "B",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "m104"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 171896,
-        "triangleCount": 6732,
-        "vertexCount": 3799,
-        "params": {
-          "name": "M104 Sombrero",
-          "category": "Galaxie",
-          "subtype": "sombrero prachový pás",
-          "primaryColor": "#fef3c7",
-          "secondaryColor": "#f59e0b",
-          "accentColor": "#93c5fd",
-          "detailLevel": "medium",
-          "scaleFactor": 1,
-          "roughness": 0.55,
-          "metalness": 0,
-          "emissiveStrength": 0.68,
-          "oblateness": 0.18,
-          "axialTiltDeg": 84,
-          "hasRings": false,
-          "ringColor": "#fbbf24",
-          "seed": 909
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 171896,
-    "triangleCount": 6732,
-    "vertexCount": 3799,
-    "meshCount": 7,
-    "textureCount": 0,
-    "textureNames": [],
-    "maxDimension": 3.722,
-    "estimatedVramBytes": 217548,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 171896,
-      "actualLength": 171896,
-      "meshCount": 7,
-      "primitiveCount": 7,
-      "vertexCount": 3799,
-      "triangleCount": 6732,
-      "materialCount": 7,
-      "textureCount": 0,
-      "nodeCount": 8,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -1.861,
-        -1.861,
-        -1.625
-      ],
-      "boundsMax": [
-        1.861,
-        1.861,
-        1.625
-      ],
-      "maxDimension": 3.722,
-      "textureNames": [],
-      "estimatedVramBytes": 217548
-    },
-    "generatorParams": {
-      "name": "M104 Sombrero",
-      "category": "Galaxie",
-      "subtype": "sombrero prachový pás",
-      "primaryColor": "#fef3c7",
-      "secondaryColor": "#f59e0b",
-      "accentColor": "#93c5fd",
-      "detailLevel": "medium",
-      "scaleFactor": 1,
-      "roughness": 0.55,
-      "metalness": 0,
-      "emissiveStrength": 0.68,
-      "oblateness": 0.18,
-      "axialTiltDeg": 84,
-      "hasRings": false,
-      "ringColor": "#fbbf24",
-      "seed": 909
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "galaxia",
-      "sombrero",
-      "prachový pás",
-      "s0/sa"
-    ]
-  },
-  {
-    "id": "lib-bennu-ast",
-    "name": "Asteroid (101955) Bennu",
-    "category": "Asteroidy",
-    "description": "Uhlíkatý asteroid triedy rubble-pile s rovníkovým valom a povrchovými balvanmi.",
-    "astronomicalSource": "NASA OSIRIS-REx OLA Shape Model",
-    "qualityTier": "A",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "bennu"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 76204,
-        "triangleCount": 288,
-        "vertexCount": 864,
-        "params": {
-          "name": "Asteroid Bennu",
-          "category": "Asteroidy",
-          "subtype": "rubble-pile asteroid",
-          "primaryColor": "#57534e",
-          "secondaryColor": "#78716c",
-          "accentColor": "#d6d3d1",
-          "detailLevel": "medium",
-          "scaleFactor": 0.95,
-          "roughness": 0.94,
-          "metalness": 0.14,
-          "emissiveStrength": 0,
-          "oblateness": 0.12,
-          "axialTiltDeg": 177,
-          "hasRings": false,
-          "ringColor": "#a8a29e",
-          "seed": 808
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 76204,
-    "triangleCount": 288,
-    "vertexCount": 864,
-    "meshCount": 4,
-    "textureCount": 1,
-    "textureNames": [
-      "orion_proc_craters_808"
-    ],
-    "maxDimension": 1.757,
-    "estimatedVramBytes": 296704,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 76204,
-      "actualLength": 76204,
-      "meshCount": 4,
-      "primitiveCount": 4,
-      "vertexCount": 864,
-      "triangleCount": 288,
-      "materialCount": 1,
-      "textureCount": 1,
-      "nodeCount": 5,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -0.811,
-        -0.887,
-        -0.845
-      ],
-      "boundsMax": [
-        0.837,
-        0.815,
-        0.911
-      ],
-      "maxDimension": 1.757,
-      "textureNames": [
-        "embedded_tex_1"
-      ],
-      "estimatedVramBytes": 296704
-    },
-    "generatorParams": {
-      "name": "Asteroid Bennu",
-      "category": "Asteroidy",
-      "subtype": "rubble-pile asteroid",
-      "primaryColor": "#57534e",
-      "secondaryColor": "#78716c",
-      "accentColor": "#d6d3d1",
-      "detailLevel": "medium",
-      "scaleFactor": 0.95,
-      "roughness": 0.94,
-      "metalness": 0.14,
-      "emissiveStrength": 0,
-      "oblateness": 0.12,
-      "axialTiltDeg": 177,
-      "hasRings": false,
-      "ringColor": "#a8a29e",
-      "seed": 808
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "asteroid",
-      "osiris-rex",
-      "nasa"
-    ]
-  },
-  {
-    "id": "lib-67p-churyumov",
-    "name": "Kométa 67P/Čurjumov-Gerasimenko",
-    "category": "Kométy",
-    "description": "Dvojlalokové kometárne jadro s aktívnou komou, iónovým a prachovým chvostom.",
-    "astronomicalSource": "ESA Rosetta OSIRIS Shape Model",
-    "qualityTier": "A",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "67p"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 70460,
-        "triangleCount": 916,
-        "vertexCount": 1471,
-        "params": {
-          "name": "Kométa 67P",
-          "category": "Kométy",
-          "subtype": "dvojlaloková kométa",
-          "primaryColor": "#475569",
-          "secondaryColor": "#94a3b8",
-          "accentColor": "#38bdf8",
-          "detailLevel": "medium",
-          "scaleFactor": 0.95,
-          "roughness": 0.92,
-          "metalness": 0.04,
-          "emissiveStrength": 0.45,
-          "oblateness": 0,
-          "axialTiltDeg": 38,
-          "hasRings": false,
-          "ringColor": "#38bdf8",
-          "seed": 707
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 70460,
-    "triangleCount": 916,
-    "vertexCount": 1471,
-    "meshCount": 5,
-    "textureCount": 0,
-    "textureNames": [],
-    "maxDimension": 3.23,
-    "estimatedVramBytes": 63948,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 70460,
-      "actualLength": 70460,
-      "meshCount": 5,
-      "primitiveCount": 5,
-      "vertexCount": 1471,
-      "triangleCount": 916,
-      "materialCount": 4,
-      "textureCount": 0,
-      "nodeCount": 6,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -0.902,
-        -1.615,
-        -0.902
-      ],
-      "boundsMax": [
-        0.902,
-        1.615,
-        0.902
-      ],
-      "maxDimension": 3.23,
-      "textureNames": [],
-      "estimatedVramBytes": 63948
-    },
-    "generatorParams": {
-      "name": "Kométa 67P",
-      "category": "Kométy",
-      "subtype": "dvojlaloková kométa",
-      "primaryColor": "#475569",
-      "secondaryColor": "#94a3b8",
-      "accentColor": "#38bdf8",
-      "detailLevel": "medium",
-      "scaleFactor": 0.95,
-      "roughness": 0.92,
-      "metalness": 0.04,
-      "emissiveStrength": 0.45,
-      "oblateness": 0,
-      "axialTiltDeg": 38,
-      "hasRings": false,
-      "ringColor": "#38bdf8",
-      "seed": 707
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "kométa",
-      "rosetta",
-      "esa"
-    ]
-  },
-  {
-    "id": "lib-trappist1e-exo",
-    "name": "TRAPPIST-1e (Kamenná exoplanéta)",
-    "category": "Exoplanéty",
-    "description": "Viazane rotujúca kamenná exoplanéta v obývateľnej zóne červeného trpaslíka.",
-    "astronomicalSource": "NASA Exoplanet Archive / JWST",
-    "qualityTier": "B",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "trappist-1e"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 168424,
-        "triangleCount": 3648,
-        "vertexCount": 2057,
-        "params": {
-          "name": "TRAPPIST-1e",
-          "category": "Exoplanéty",
-          "subtype": "kamenná exoplanéta",
-          "primaryColor": "#0369a1",
-          "secondaryColor": "#92400e",
-          "accentColor": "#38bdf8",
-          "detailLevel": "medium",
-          "scaleFactor": 0.96,
-          "roughness": 0.62,
-          "metalness": 0.06,
-          "emissiveStrength": 0.18,
-          "oblateness": 0.01,
-          "axialTiltDeg": 2,
-          "hasRings": false,
-          "ringColor": "#38bdf8",
-          "seed": 606
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 168424,
-    "triangleCount": 3648,
-    "vertexCount": 2057,
-    "meshCount": 3,
-    "textureCount": 1,
-    "textureNames": [
-      "orion_proc_surface_606"
-    ],
-    "maxDimension": 2.006,
-    "estimatedVramBytes": 379972,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 168424,
-      "actualLength": 168424,
-      "meshCount": 3,
-      "primitiveCount": 3,
-      "vertexCount": 2057,
-      "triangleCount": 3648,
-      "materialCount": 3,
-      "textureCount": 1,
-      "nodeCount": 4,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -1.003,
-        -1.003,
-        -1.003
-      ],
-      "boundsMax": [
-        1.003,
-        1.003,
-        1.003
-      ],
-      "maxDimension": 2.006,
-      "textureNames": [
-        "embedded_tex_1"
-      ],
-      "estimatedVramBytes": 379972
-    },
-    "generatorParams": {
-      "name": "TRAPPIST-1e",
-      "category": "Exoplanéty",
-      "subtype": "kamenná exoplanéta",
-      "primaryColor": "#0369a1",
-      "secondaryColor": "#92400e",
-      "accentColor": "#38bdf8",
-      "detailLevel": "medium",
-      "scaleFactor": 0.96,
-      "roughness": 0.62,
-      "metalness": 0.06,
-      "emissiveStrength": 0.18,
-      "oblateness": 0.01,
-      "axialTiltDeg": 2,
-      "hasRings": false,
-      "ringColor": "#38bdf8",
-      "seed": 606
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "exoplanéta",
-      "trappist",
-      "obývateľná zóna"
-    ]
-  },
-  {
-    "id": "lib-betelgeuse-var",
-    "name": "Betelgeuze (Pulzujúci červený nadobor)",
-    "category": "Hviezdy",
-    "description": "Konvekčná fotosféra červeného nadobra s chromosférou a magnetickými protuberanciami.",
-    "astronomicalSource": "ESO VLT/VLTI & Gaia DR3",
-    "qualityTier": "B",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "betelgeuse"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 92004,
-        "triangleCount": 3248,
-        "vertexCount": 1837,
-        "params": {
-          "name": "Betelgeuze",
-          "category": "Hviezdy",
-          "subtype": "pulzujúci červený nadobor",
-          "primaryColor": "#f97316",
-          "secondaryColor": "#ef4444",
-          "accentColor": "#fde047",
-          "detailLevel": "medium",
-          "scaleFactor": 1.1,
-          "roughness": 0.42,
-          "metalness": 0,
-          "emissiveStrength": 1.15,
-          "oblateness": 0.02,
-          "axialTiltDeg": 18,
-          "hasRings": false,
-          "ringColor": "#fde047",
-          "seed": 505
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 92004,
-    "triangleCount": 3248,
-    "vertexCount": 1837,
-    "meshCount": 3,
-    "textureCount": 0,
-    "textureNames": [],
-    "maxDimension": 2.464,
-    "estimatedVramBytes": 105108,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 92004,
-      "actualLength": 92004,
-      "meshCount": 3,
-      "primitiveCount": 3,
-      "vertexCount": 1837,
-      "triangleCount": 3248,
-      "materialCount": 3,
-      "textureCount": 0,
-      "nodeCount": 4,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -1.232,
-        -1.232,
-        -1.232
-      ],
-      "boundsMax": [
-        1.232,
-        1.232,
-        1.232
-      ],
-      "maxDimension": 2.464,
-      "textureNames": [],
-      "estimatedVramBytes": 105108
-    },
-    "generatorParams": {
-      "name": "Betelgeuze",
-      "category": "Hviezdy",
-      "subtype": "pulzujúci červený nadobor",
-      "primaryColor": "#f97316",
-      "secondaryColor": "#ef4444",
-      "accentColor": "#fde047",
-      "detailLevel": "medium",
-      "scaleFactor": 1.1,
-      "roughness": 0.42,
-      "metalness": 0,
-      "emissiveStrength": 1.15,
-      "oblateness": 0.02,
-      "axialTiltDeg": 18,
-      "hasRings": false,
-      "ringColor": "#fde047",
-      "seed": 505
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "hviezda",
-      "premenná hviezda",
-      "nadobor"
-    ]
-  },
-  {
-    "id": "lib-moon-lro",
-    "name": "Mesiac (LRO Kráterový reliéf)",
-    "category": "Prirodzené mesiace",
-    "description": "Anortozitová vysočina a bazaltové moria na základe dát NASA LRO LOLA.",
-    "astronomicalSource": "NASA Lunar Reconnaissance Orbiter",
-    "qualityTier": "B",
-    "format": "glb",
-    "status": "Pripravený",
-    "assignedObjectIds": [
-      "moon-luna"
-    ],
-    "version": 1,
-    "versions": [
-      {
-        "version": 1,
-        "updatedAt": "2026-12-19T13:18:31.727Z",
-        "author": "Observatórium Orion Atlas",
-        "note": "Vedecký predvolený 3D GLB model Fázy 7",
-        "byteLength": 98200,
-        "triangleCount": 1820,
-        "vertexCount": 1246,
-        "params": {
-          "name": "Mesiac",
-          "category": "Prirodzené mesiace",
-          "subtype": "kamenný mesiac",
-          "primaryColor": "#94a3b8",
-          "secondaryColor": "#475569",
-          "accentColor": "#e2e8f0",
-          "detailLevel": "medium",
-          "scaleFactor": 0.92,
-          "roughness": 0.9,
-          "metalness": 0.04,
-          "emissiveStrength": 0,
-          "oblateness": 0.01,
-          "axialTiltDeg": 6.68,
-          "hasRings": false,
-          "ringColor": "#cbd5e1",
-          "seed": 404
-        }
-      }
-    ],
-    "createdAt": "2026-12-19T13:18:31.727Z",
-    "updatedAt": "2026-12-19T13:18:31.727Z",
-    "hasBinary": true,
-    "byteLength": 98200,
-    "triangleCount": 1820,
-    "vertexCount": 1246,
-    "meshCount": 3,
-    "textureCount": 1,
-    "textureNames": [
-      "orion_proc_craters_404"
-    ],
-    "maxDimension": 1.757,
-    "estimatedVramBytes": 328840,
-    "diagnostics": {
-      "valid": true,
-      "magic": "glTF",
-      "gltfVersion": 2,
-      "declaredLength": 98200,
-      "actualLength": 98200,
-      "meshCount": 3,
-      "primitiveCount": 3,
-      "vertexCount": 1246,
-      "triangleCount": 1820,
-      "materialCount": 3,
-      "textureCount": 1,
-      "nodeCount": 4,
-      "hasBoundingBox": true,
-      "boundsMin": [
-        -0.876,
-        -0.858,
-        -0.892
-      ],
-      "boundsMax": [
-        0.88,
-        0.884,
-        0.865
-      ],
-      "maxDimension": 1.757,
-      "textureNames": [
-        "embedded_tex_1"
-      ],
-      "estimatedVramBytes": 328840
-    },
-    "generatorParams": {
-      "name": "Mesiac",
-      "category": "Prirodzené mesiace",
-      "subtype": "kamenný mesiac",
-      "primaryColor": "#94a3b8",
-      "secondaryColor": "#475569",
-      "accentColor": "#e2e8f0",
-      "detailLevel": "medium",
-      "scaleFactor": 0.92,
-      "roughness": 0.9,
-      "metalness": 0.04,
-      "emissiveStrength": 0,
-      "oblateness": 0.01,
-      "axialTiltDeg": 6.68,
-      "hasRings": false,
-      "ringColor": "#cbd5e1",
-      "seed": 404
-    },
-    "overrideAtlasRenderer": false,
-    "tags": [
-      "mesiac",
-      "krátery",
-      "lro"
     ]
   },
   {

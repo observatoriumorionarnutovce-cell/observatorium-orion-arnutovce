@@ -1,8 +1,8 @@
-import { IMAGES } from '../data/observatoryData';
 import { LEGAL_DOCUMENTS_NAV } from '../data/legalDocumentsData';
 import { NavigateFn, SkySubSection } from '../types/navigation';
 import { getConsentPreferences, openCookiePreferences } from '../utils/cookieConsent';
 import { useCookieConsentStatus } from './CookieConsentBanner';
+import { OrionBrandLogo } from './OrionBrandLogo';
 
 interface FooterProps {
   onNavigate: NavigateFn;
@@ -11,7 +11,6 @@ interface FooterProps {
 const QUICK_LINKS: { id: Parameters<NavigateFn>[0]; label: string }[] = [
   { id: 'domov', label: 'Domov' },
   { id: 'aktualne-na-oblohe', label: 'Obloha dnes' },
-  { id: 'orion-universe', label: 'Orion Universe 3D' },
   { id: 'encyklopedia', label: 'Encyklopédia' },
   { id: 'magazin', label: 'Magazín' },
   { id: 'o-nas', label: 'O nás' },
@@ -49,21 +48,19 @@ export function Footer({ onNavigate }: FooterProps) {
       <div className="max-w-7xl mx-auto px-margin flex flex-col gap-10">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-lg">
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-3.5">
-              <img
-                src={IMAGES.brandLogo}
-                alt="Logo Observatórium Orion Arnutovce"
-                className="w-20 h-20 rounded-xl object-cover border border-primary/40 shadow-lg shrink-0"
+            <button
+              type="button"
+              onClick={() => onNavigate('domov')}
+              aria-label="Observatórium Orion Arnutovce – prejsť na Domov"
+              className="w-fit text-left cursor-pointer group rounded-lg focus-visible:outline-2"
+            >
+              <OrionBrandLogo
+                variant="vertical"
+                tone="auto"
+                size="sm"
+                className="transition-transform duration-200 group-hover:scale-[1.02]"
               />
-              <div className="flex flex-col">
-                <span className="font-headline-sm text-lg text-on-surface leading-tight">
-                  Observatórium Orion
-                </span>
-                <span className="text-[11px] font-mono uppercase tracking-[0.14em] text-primary mt-0.5">
-                  Arnutovce
-                </span>
-              </div>
-            </div>
+            </button>
             <p className="font-body-md text-body-md text-on-surface-variant text-sm leading-relaxed">
               © Observatórium Orion – Arnutovce. Amatérsky astronomický projekt. Jeden ďalekohľad,
               nekonečno otázok pod spišskou oblohou.

@@ -117,11 +117,11 @@ export function OrionModelPreviewViewport({
     camera.position.set(2.9, 1.8, 3.6);
 
     const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true;
+    controls.enableDamping = !isSoftwareGl;
     controls.dampingFactor = 0.08;
     controls.minDistance = 0.8;
     controls.maxDistance = 18;
-    controls.autoRotate = controlsStateRef.current.autoRotate;
+    controls.autoRotate = !isSoftwareGl && controlsStateRef.current.autoRotate;
     controls.autoRotateSpeed = 1.3;
 
     const hemiLight = new THREE.HemisphereLight('#c7d2fe', '#0f172a', 0.85);
@@ -195,21 +195,68 @@ export function OrionModelPreviewViewport({
     ro.observe(container);
 
     let rafId = 0;
-    let lastRenderTs = 0;
-    const minIntervalMs = isSoftwareGl ? 66 : 0; // cap SwiftShader to ~15 FPS so UI stays responsive
+    let swTimerId = 0;
+    let disposed = false;
 
-    const animate = (now: number) => {
+    const afterPreviewDraw = (cb: () => void) => {
+      const gl = renderer.getContext();
+      if ('fenceSync' in gl && typeof gl.fenceSync === 'function') {
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        if (!sync) {
+          swTimerId = window.setTimeout(() => {
+            if (!disposed) cb();
+          }, 80);
+          return;
+        }
+        gl.flush();
+        let checks = 0;
+        const poll = () => {
+          if (disposed) {
+            gl.deleteSync(sync);
+            return;
+          }
+          const state = gl.clientWaitSync(sync, 0, 0);
+          checks += 1;
+          if (state === gl.ALREADY_SIGNALED || state === gl.CONDITION_SATISFIED || checks > 12) {
+            gl.deleteSync(sync);
+            swTimerId = window.setTimeout(() => {
+              if (!disposed) cb();
+            }, 80);
+          } else {
+            swTimerId = window.setTimeout(poll, 5);
+          }
+        };
+        swTimerId = window.setTimeout(poll, 5);
+      } else {
+        gl.finish();
+        swTimerId = window.setTimeout(() => {
+          if (!disposed) cb();
+        }, 80);
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (disposed) return;
       rafId = window.requestAnimationFrame(animate);
-      if (minIntervalMs > 0 && now - lastRenderTs < minIntervalMs) return;
-      lastRenderTs = now;
-      controls.autoRotate = controlsStateRef.current.autoRotate;
+    };
+
+    const animate = () => {
+      if (disposed) return;
+      controls.autoRotate = !isSoftwareGl && controlsStateRef.current.autoRotate;
       controls.update();
       renderer.render(scene, camera);
+      if (isSoftwareGl) {
+        afterPreviewDraw(scheduleFrame);
+      } else {
+        scheduleFrame();
+      }
     };
-    rafId = window.requestAnimationFrame(animate);
+    scheduleFrame();
 
     return () => {
+      disposed = true;
       window.cancelAnimationFrame(rafId);
+      window.clearTimeout(swTimerId);
       ro.disconnect();
       controls.dispose();
       disposeObject3D(contentGroup);
@@ -227,6 +274,9 @@ export function OrionModelPreviewViewport({
     const refs = sceneRefs.current;
     if (refs.grid) refs.grid.visible = showGrid;
     if (refs.axes) refs.axes.visible = showGrid;
+    if (refs.controls) {
+      refs.controls.autoRotate = !refs.isSoftwareGl && autoRotate;
+    }
     if (refs.keyLight && refs.fillLight) {
       refs.keyLight.color.set(warmLight ? '#fed7aa' : '#ffffff');
       refs.keyLight.intensity = warmLight ? 2.8 : 2.35;
@@ -237,7 +287,7 @@ export function OrionModelPreviewViewport({
       refs.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
     }
     refs.applyWireframe(wireframe);
-  }, [showGrid, warmLight, wireframe, quality]);
+  }, [showGrid, warmLight, wireframe, quality, autoRotate]);
 
   // Reset camera when requested
   useEffect(() => {

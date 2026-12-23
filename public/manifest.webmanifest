@@ -1,0 +1,31 @@
+{
+  "id": "./",
+  "name": "Observatórium Orion · Arnutovce",
+  "short_name": "Orion",
+  "description": "Amatérske observatórium, astronomická encyklopédia a virtuálne planetárium v Arnutovciach na Spiši.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#060913",
+  "background_color": "#060913",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

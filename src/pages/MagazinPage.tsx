@@ -781,6 +781,7 @@ export function MagazinPage({
           onOpenEncyclopediaObject={(articleId) =>
             onNavigate('encyklopedia', { encyclopediaArticleId: articleId })
           }
+          onNavigate={onNavigate}
           onBackHome={() => goMagazinView('home')}
         />
       </div>
